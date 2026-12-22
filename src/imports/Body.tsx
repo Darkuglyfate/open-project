@@ -10,7 +10,8 @@ import { BeforeAfterSection } from "../app/components/BeforeAfterSlider";
 import { BrushCursor } from "../app/components/BrushCursor";
 import { HeroPaintOverlay, HERO_TEXTURE_KB_CLASS } from "../app/components/HeroPaintOverlay";
 
-import { CheckCircle2, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { StudioForm, StudioFormDialog } from "../app/components/StudioForm";
 
 const image_74116c188249951a1327de1c4fb8cf5fd4b7c20e = "/images/assets/74116c188249951a1327de1c4fb8cf5fd4b7c20e.png";
 const imgLogo = "/images/assets/7f28416faabe9c29ee905a285bdf4755dea77561.png";
@@ -1459,173 +1460,17 @@ function Container67() {
   );
 }
 
-function Container70() {
-  return (
-    <div className="flex-[1_0_0] min-h-px min-w-px relative" data-name="Container">
-      <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex flex-col items-start overflow-clip relative rounded-[inherit] w-full">
-        <div className="flex flex-col font-['Manrope:Regular',sans-serif] font-normal justify-center leading-[0] relative shrink-0 text-[18px] text-[rgba(117,124,125,0.4)] w-full">
-          <p className="leading-[normal]">Ваше имя</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Input() {
-  return (
-    <div className="h-[62px] justify-self-stretch relative shrink-0 w-full group" data-name="Input">
-      <input 
-        type="text" 
-        name="name"
-        placeholder="Ваше имя"
-        required
-        className="w-full h-full bg-transparent border border-[rgba(173,179,180,0.4)] px-[20px] py-[19px] font-['Manrope:Regular',sans-serif] text-[18px] text-[#171717] outline-none hover:border-[rgba(173,179,180,0.8)] focus:border-[#171717] focus:bg-white focus:shadow-sm transition-all duration-300 placeholder:text-[rgba(117,124,125,0.4)] rounded-none"
-      />
-    </div>
-  );
-}
-
-function Input1() {
-  return (
-    <div className="h-[62px] justify-self-stretch relative shrink-0 w-full group" data-name="Input">
-      <input 
-        type="tel" 
-        name="phone"
-        placeholder="Телефон"
-        required
-        className="w-full h-full bg-transparent border border-[rgba(173,179,180,0.4)] px-[20px] py-[19px] font-['Manrope:Regular',sans-serif] text-[18px] text-[#171717] outline-none hover:border-[rgba(173,179,180,0.8)] focus:border-[#171717] focus:bg-white focus:shadow-sm transition-all duration-300 placeholder:text-[rgba(117,124,125,0.4)] rounded-none"
-      />
-    </div>
-  );
-}
-
-function Container69() {
-  return (
-    <div className="gap-x-[24px] lg:gap-x-[48px] gap-y-[24px] grid grid-cols-1 sm:grid-cols-2 relative shrink-0 w-full" data-name="Container">
-      <Input />
-      <Input1 />
-    </div>
-  );
-}
-
-function Container72() {
-  return (
-    <div className="flex-[1_0_0] min-h-px min-w-px relative" data-name="Container">
-      <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex flex-col items-start relative w-full">
-        <div className="flex flex-col font-['Manrope:Regular',sans-serif] font-normal justify-center leading-[0] relative shrink-0 text-[18px] text-[rgba(117,124,125,0.4)] w-full">
-          <p className="leading-[28px]">Опишите ваш проект</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Textarea() {
-  return (
-    <div className="relative shrink-0 w-full min-h-[140px] group" data-name="Textarea">
-      <textarea 
-        name="project"
-        placeholder="Опишите ваш проект"
-        required
-        className="w-full h-full min-h-[140px] bg-transparent border border-[rgba(173,179,180,0.4)] px-[20px] py-[17px] font-['Manrope:Regular',sans-serif] text-[18px] text-[#171717] outline-none hover:border-[rgba(173,179,180,0.8)] focus:border-[#171717] focus:bg-white focus:shadow-sm transition-all duration-300 placeholder:text-[rgba(117,124,125,0.4)] rounded-none resize-y"
-      />
-    </div>
-  );
-}
-
-function Button2({ isSubmitting }: { isSubmitting?: boolean }) {
-  return (
-    <button 
-      disabled={isSubmitting} 
-      type="submit" 
-      className="bg-[#2d3435] content-stretch flex flex-col items-center justify-center px-[64px] py-[20px] relative shrink-0 hover:bg-[#1a1e1e] hover:shadow-lg focus:ring-4 focus:ring-[#2d3435]/20 active:scale-[0.98] transition-all duration-300 cursor-pointer w-full sm:w-auto disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:shadow-none disabled:active:scale-100" 
-      data-name="Button"
-    >
-      <div className="flex flex-col font-['Manrope:Extra_Bold',sans-serif] h-[24px] justify-center leading-[0] not-italic relative shrink-0 text-[#f9f9f9] text-[16px] text-center tracking-[0.4px] min-w-[150.81px]">
-        <p className="leading-[24px] flex items-center justify-center gap-2">
-          {isSubmitting ? (
-            <>
-              <span className="w-5 h-5 border-2 border-[#f9f9f9]/30 border-t-[#f9f9f9] rounded-full animate-spin"></span>
-              Отправка...
-            </>
-          ) : (
-            "Отправить заявку"
-          )}
-        </p>
-      </div>
-    </button>
-  );
-}
-
-function Container73({ isSubmitting }: { isSubmitting?: boolean }) {
-  return (
-    <div className="content-stretch flex items-start justify-center pt-[32px] relative shrink-0 w-full" data-name="Container">
-      <Button2 isSubmitting={isSubmitting} />
-    </div>
-  );
-}
-
-function Form() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    
-    const formData = new FormData(e.currentTarget);
-    const data = {
-      name: formData.get('name'),
-      phone: formData.get('phone'),
-      project: formData.get('project'),
-    };
-    
-    try {
-      await emailjs.send(
-        "service_tgp68bo",
-        "template_3u065yc",
-        {
-          from_name: data.name,
-          phone: data.phone,
-          message: data.project,
-          to_email: "info@newartalyans.ru",
-        },
-        "r6ocrylJ1S5_OiFhq"
-      );
-      setIsSuccess(true);
-    } catch (error) {
-      console.error("Ошибка при отправке", error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  if (isSuccess) {
-    return (
-      <div className="content-stretch flex flex-col gap-[20px] items-center justify-center relative shrink-0 w-full py-[80px] bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#E5E7EB] transition-all duration-500 animate-in fade-in zoom-in-95">
-        <div className="w-16 h-16 bg-[#F3F4F6] rounded-full flex items-center justify-center mb-2">
-          <CheckCircle2 className="w-8 h-8 text-[#2d3435]" strokeWidth={2} />
-        </div>
-        <h3 className="font-['Manrope:Extra_Bold',sans-serif] text-[28px] text-[#171717] text-center">Заявка успешно отправлена!</h3>
-        <p className="font-['Manrope:Regular',sans-serif] text-[18px] text-[#737373] text-center max-w-[420px] leading-relaxed">
-          Спасибо за обращение. Мы свяжемся с вами в ближайшее время для обсуждения деталей проекта.
-        </p>
-        <button 
-          onClick={() => setIsSuccess(false)}
-          className="mt-6 bg-transparent text-[#2d3435] border border-[#2d3435] px-[32px] py-[16px] font-['Manrope:Extra_Bold',sans-serif] text-[16px] hover:bg-[#2d3435] hover:text-white transition-all duration-300 rounded-none active:scale-[0.98]"
-        >
-          Отправить еще
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="content-stretch flex flex-col gap-[48px] items-start relative shrink-0 w-full" data-name="Form">
-      <Container69 />
-      <Textarea />
-      <Container73 isSubmitting={isSubmitting} />
-    </form>
+function sendStudioRequest(name: string, phone: string, project: string) {
+  return emailjs.send(
+    "service_tgp68bo",
+    "template_3u065yc",
+    {
+      from_name: name,
+      phone,
+      message: project,
+      to_email: CONTACT_EMAIL,
+    },
+    "r6ocrylJ1S5_OiFhq"
   );
 }
 
@@ -1633,7 +1478,7 @@ function SectionFinalCta() {
   return (
     <div id="contact" className="bg-[#f2f4f4] content-stretch flex flex-col gap-[40px] lg:gap-[64px] items-start max-w-full pb-[64px] sm:pb-[112px] pt-[64px] sm:pt-[128px] px-[16px] sm:px-[48px] lg:px-[96px] relative shrink-0 w-full" data-name="Section - Final CTA">
       <Container67 />
-      <Form />
+      <StudioForm onSend={sendStudioRequest} />
     </div>
   );
 }
@@ -2130,21 +1975,23 @@ function Container79() {
   );
 }
 
-function Button3({ onClick }: { onClick?: () => void }) {
+function Button3() {
   return (
-    <div
-      onClick={onClick}
-      className="bg-[#2d3435] content-stretch flex flex-col items-center justify-center px-[32px] py-[12px] relative shrink-0 cursor-pointer hover:bg-[#404d4e] transition-colors"
-      data-name="Button"
-    >
-      <div className="flex flex-col font-['Manrope:Semi_Bold',sans-serif] h-[20px] justify-center leading-[0] not-italic relative shrink-0 text-[#f9f9f9] text-[14px] text-center w-[123.8px]">
-        <p className="leading-[20px]">Обсудить проект</p>
-      </div>
-    </div>
+    <StudioFormDialog onSend={sendStudioRequest}>
+      <button
+        type="button"
+        className="bg-[#2d3435] content-stretch flex flex-col items-center justify-center px-[32px] py-[12px] relative shrink-0 cursor-pointer hover:bg-[#404d4e] transition-colors"
+        data-name="Button"
+      >
+        <span className="flex flex-col font-['Manrope:Semi_Bold',sans-serif] h-[20px] justify-center leading-[20px] not-italic relative shrink-0 text-[#f9f9f9] text-[14px] text-center w-[123.8px]">
+          Обсудить проект
+        </span>
+      </button>
+    </StudioFormDialog>
   );
 }
 
-function Container78({ onOpenModal }: { onOpenModal?: () => void }) {
+function Container78() {
   return (
     <div className="max-w-[1536px] relative shrink-0 w-full" data-name="Container">
 
@@ -2190,163 +2037,18 @@ function Container78({ onOpenModal }: { onOpenModal?: () => void }) {
         >
           +7 (968) 377-27-70
         </a>
-        <Button3 onClick={onOpenModal} />
+        <Button3 />
       </div>
 
     </div>
   );
 }
 
-function TopNavBar({ onOpenModal }: { onOpenModal?: () => void }) {
+function TopNavBar() {
   return (
     <div className="absolute z-[50] content-stretch flex flex-col items-start left-0 right-0 px-[16px] sm:px-[32px] py-[16px] sm:py-[24px] top-0 w-full" data-name="TopNavBar">
       <div className="absolute inset-0 backdrop-blur-[6px] bg-[rgba(255,255,255,0.8)] -z-10 pointer-events-none" />
-      <Container78 onOpenModal={onOpenModal} />
-    </div>
-  );
-}
-
-function ContactModal({ onClose }: { onClose: () => void }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  // EmailJS настройки — замените на свои ключи с emailjs.com
-  // Service ID, Template ID и Public Key берутся из вашего аккаунта EmailJS
-  // Шаблон должен использовать переменные: {{from_name}}, {{phone}}, {{message}}, {{to_email}}
-  const EMAILJS_SERVICE_ID = "service_tgp68bo";
-  const EMAILJS_TEMPLATE_ID = "template_3u065yc";
-  const EMAILJS_PUBLIC_KEY = "r6ocrylJ1S5_OiFhq";
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          from_name: name,
-          phone: phone,
-          message: message,
-          to_email: "info@newartalyans.ru",
-        },
-        EMAILJS_PUBLIC_KEY
-      );
-      setSent(true);
-    } catch (err) {
-      setError("Ошибка отправки. Попробуйте позже или напишите нам напрямую.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
-      style={{ backgroundColor: "rgba(45,52,53,0.6)", backdropFilter: "blur(4px)" }}
-      onClick={onClose}
-    >
-      <div
-        className="bg-[#f2f4f4] relative w-full max-w-[600px] mx-[16px] sm:mx-[24px] px-[24px] sm:px-[64px] py-[48px] sm:py-[64px] flex flex-col gap-[32px] sm:gap-[40px] max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Закрыть */}
-        <button
-          onClick={onClose}
-          className="absolute top-[24px] right-[24px] text-[#757c7d] hover:text-[#2d3435] transition-colors cursor-pointer bg-transparent border-0 p-0"
-          aria-label="Закрыть"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-
-        {!sent ? (
-          <>
-            {/* Заголовок */}
-            <div className="flex flex-col gap-[12px]">
-              <div className="font-['Manrope:Semi_Bold',sans-serif] text-[12px] tracking-[2.4px] uppercase text-[#757c7d] not-italic">
-                Обратная связь
-              </div>
-              <div
-                className="font-['Noto_Serif:Regular',sans-serif] font-normal text-[36px] leading-[44px] text-[#2d3435]"
-                style={{ fontVariationSettings: "'CTGR' 0, 'wdth' 100" }}
-              >
-                Обсудим ваш проект
-              </div>
-            </div>
-
-            {/* Форма */}
-            <form onSubmit={handleSubmit} className="flex flex-col gap-[24px] w-full">
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ваше имя"
-                required
-                className="w-full h-[62px] px-[13px] py-[19px] bg-transparent border border-[rgba(173,179,180,0.4)] font-['Manrope:Regular',sans-serif] font-normal text-[18px] text-[#2d3435] placeholder-[rgba(117,124,125,0.4)] outline-none focus:border-[#2d3435] transition-colors"
-              />
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Телефон"
-                required
-                className="w-full h-[62px] px-[13px] py-[19px] bg-transparent border border-[rgba(173,179,180,0.4)] font-['Manrope:Regular',sans-serif] font-normal text-[18px] text-[#2d3435] placeholder-[rgba(117,124,125,0.4)] outline-none focus:border-[#2d3435] transition-colors"
-              />
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Опишите ваш проект"
-                rows={4}
-                className="w-full px-[13px] py-[17px] bg-transparent border border-[rgba(173,179,180,0.4)] font-['Manrope:Regular',sans-serif] font-normal text-[18px] text-[#2d3435] placeholder-[rgba(117,124,125,0.4)] outline-none focus:border-[#2d3435] transition-colors resize-none"
-              />
-              {error && (
-                <div className="text-[#e02020] font-['Manrope:Regular',sans-serif] text-[14px] text-center">
-                  {error}
-                </div>
-              )}
-              <div className="flex justify-center pt-[8px]">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="bg-[#2d3435] text-[#f9f9f9] font-['Manrope:Extra_Bold',sans-serif] text-[16px] tracking-[0.4px] px-[64px] py-[20px] hover:bg-[#404d4e] transition-colors cursor-pointer border-0 not-italic disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {loading ? "Отправка..." : "Отправить заявку"}
-                </button>
-              </div>
-            </form>
-          </>
-        ) : (
-          <div className="flex flex-col items-center gap-[24px] py-[32px]">
-            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
-              <circle cx="28" cy="28" r="28" fill="#2d3435" />
-              <path d="M18 28L25 35L38 21" stroke="#f9f9f9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <div
-              className="font-['Noto_Serif:Regular',sans-serif] font-normal text-[30px] leading-[36px] text-[#2d3435] text-center"
-              style={{ fontVariationSettings: "'CTGR' 0, 'wdth' 100" }}
-            >
-              Заявка отправлена!
-            </div>
-            <div className="font-['Manrope:Regular',sans-serif] font-normal text-[16px] text-[#757c7d] text-center">
-              Мы свяжемся с вами в ближайшее время
-            </div>
-            <button
-              onClick={onClose}
-              className="mt-[16px] bg-[#2d3435] text-[#f9f9f9] font-['Manrope:Semi_Bold',sans-serif] text-[14px] px-[40px] py-[14px] hover:bg-[#404d4e] transition-colors cursor-pointer border-0 not-italic"
-            >
-              Закрыть
-            </button>
-          </div>
-        )}
-      </div>
+      <Container78 />
     </div>
   );
 }
@@ -2398,14 +2100,11 @@ function BackToTopButtonReal() {
 }
 
 export default function Body() {
-  const [modalOpen, setModalOpen] = useState(false);
-
   return (
     <div className="bg-[#f9f9f9] content-stretch flex flex-col gap-[160px] items-start relative size-full" data-name="Body">
       <Main />
       <Footer />
-      <TopNavBar onOpenModal={() => setModalOpen(true)} />
-      {modalOpen && <ContactModal onClose={() => setModalOpen(false)} />}
+      <TopNavBar />
       <BackToTopButtonReal />
       <BrushCursor />
     </div>
