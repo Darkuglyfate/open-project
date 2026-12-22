@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, Check, Pencil, Phone, UserRound, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
 import styles from "./StudioForm.module.css";
 
 const steps = [
@@ -19,7 +19,6 @@ export function StudioForm({ onSend, modal = false }: FormProps) {
   const [values, setValues] = useState(["", "", ""]);
   const [status, setStatus] = useState<"editing" | "sending" | "sent" | "error">("editing");
   const formRef = useRef<HTMLFormElement>(null);
-  const photoNoteId = useId();
   const focusField = useRef(false);
   const { title, hint, label, icon: Icon } = steps[step];
   const last = step === steps.length - 1;
@@ -116,18 +115,13 @@ export function StudioForm({ onSend, modal = false }: FormProps) {
             <label className={styles.field}>
               <Icon size={19} strokeWidth={1.4} aria-hidden="true" />
               {last ? (
-                <textarea {...field} name="project" rows={3} aria-describedby={photoNoteId} />
+                <textarea {...field} name="project" rows={3} />
               ) : (
                 <input {...field} type={step === 0 ? "text" : "tel"} name={step === 0 ? "name" : "phone"}
                   autoComplete={step === 0 ? "name" : "tel"} enterKeyHint="next" />
               )}
               <span>{label}</span>
             </label>
-            {last && (
-              <p id={photoNoteId} className={styles.photoNote}>
-                При обсуждении проекта художники могут попросить вас прислать фото стен и референсы, если они есть.
-              </p>
-            )}
           </div>
           <div className={styles.dots} aria-hidden="true">
             {steps.map(({ tab }, index) => <span className={index === step ? styles.active : ""} key={tab} />)}

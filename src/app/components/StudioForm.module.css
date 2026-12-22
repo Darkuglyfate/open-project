@@ -265,16 +265,6 @@
 .card[data-step="2"] .field svg { top: 18px; width: 16px; }
 .field textarea + span { left: 38px; top: 19px; }
 
-.card .photoNote {
-  margin: 12px auto 0;
-  font-size: 13px;
-  line-height: 1.4;
-  letter-spacing: -.02em;
-  text-wrap: balance;
-}
-
-.card[data-step="2"] { --gap: clamp(13px, 2.4svh, 20px); }
-
 .dots {
   display: flex;
   gap: 8px;
