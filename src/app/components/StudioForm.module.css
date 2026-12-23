@@ -27,24 +27,31 @@
 
 .overlay {
   position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: clip;
+  background: rgba(45,52,53,.56);
+  backdrop-filter: blur(6px);
+}
+
+.viewport {
+  --keyboard: .34s cubic-bezier(.30,.19,.50,1);
+  position: absolute;
   inset: 0 0 auto;
   height: 100%;
   box-sizing: border-box;
-  container-type: size;
-  z-index: 9999;
   display: flex;
   padding: 12px 16px;
   overflow: hidden auto;
+  overflow-anchor: none;
   overscroll-behavior: contain;
-  background: rgba(45,52,53,.56);
-  backdrop-filter: blur(6px);
 }
 
 .dialog {
   width: min(100%, 378px);
   margin: auto;
   outline: none;
-  /* The overlay centres the card, or aligns it to the top on short screens. */
+  /* The viewport centres the card, or aligns it to the top on short screens. */
   --start-x: calc(var(--from-x, 50vw) - 50vw);
   --start-y: calc(var(--from-y, 50dvh) - max(50dvh, 50% + 12px));
   --seed: inset(calc(50% - 21px) calc(50% - 54px) round 13px);
@@ -500,7 +507,7 @@
 .actions button {
   isolation: isolate;
   transition: translate var(--slide), width var(--slide), opacity .25s,
-    transform .28s cubic-bezier(.2,1.5,.4,1), box-shadow .2s;
+    transform .28s cubic-bezier(.2,1.5,.4,1), box-shadow .2s, height var(--keyboard, 0s);
 }
 
 .actions button::before {
@@ -517,7 +524,7 @@
 .actions button:enabled:is(:active, [data-pressed]) {
   transform: translateY(2px) scale(.935);
   box-shadow: 0 1px 2px #4239331f;
-  transition-duration: .43s, .43s, .25s, .065s, .075s;
+  transition-duration: .43s, .43s, .25s, .065s, .075s, .34s;
 }
 
 .actions button:is(:active, [data-pressed])::before {
@@ -531,7 +538,7 @@
   translate: 14px 0;
   pointer-events: none;
   visibility: hidden;
-  transition: translate var(--slide), opacity .2s, visibility 0s .2s;
+  transition: translate var(--slide), opacity .2s, visibility 0s .2s, width var(--slide), height var(--keyboard, 0s);
 }
 
 .card[data-step="0"] .next { translate: calc((var(--diameter) + var(--spacing)) / -2) 0; }
@@ -598,26 +605,53 @@
   .dialog .tabs { width: calc(100% - 36px); }
 }
 
-/* Use the space above the keyboard, which can be much shorter than 100dvh. */
-@container (max-height: 530px) {
-  .dialog .card {
-    --gap: 10px;
-    --logo: 76px;
-    --diameter: 52px;
-    padding-block: 12px;
-    border-radius: 32px;
+/* Animate from the current layout, including when a keyboard transition reverses. */
+@media (prefers-reduced-motion: no-preference) {
+  .viewport { transition: height var(--keyboard), top var(--keyboard); }
+  /* Use physical edges so WebKit interpolates both sides of the spacing. */
+  .dialog .card { transition: padding-top var(--keyboard), padding-bottom var(--keyboard), border-radius var(--keyboard); }
+  .dialog .tabs { transition: width var(--keyboard), margin-right var(--keyboard); }
+  .dialog .close { transition: top var(--keyboard), right var(--keyboard); }
+  .dialog .logo {
+    transition: transform .48s ease, margin-top var(--keyboard), margin-bottom var(--keyboard),
+      scale var(--keyboard), opacity var(--keyboard);
   }
-  .dialog .tabs { align-self: flex-start; width: calc(100% - 24px); }
-  .dialog .close { top: 14px; right: 7px; }
-  .dialog h3 { font-size: 23px; }
-  .dialog p { font-size: 13px; margin-top: 5px; }
-  .dialog .actions { padding-bottom: 22px; }
-  .dialog .caption { top: calc(100% + 6px); }
+  .dialog h3 { transition: font-size var(--keyboard); }
+  .dialog p { transition: font-size var(--keyboard), margin-top var(--keyboard); }
+  .dialog .field { transition: box-shadow .22s, margin-top var(--keyboard); }
+  .dialog .dots { transition: margin-top var(--keyboard), margin-bottom var(--keyboard); }
+  .dialog .actions { transition: padding-bottom var(--keyboard); }
+  .dialog .caption { transition: opacity .18s ease-in .14s, top var(--keyboard); }
 }
 
-@container (max-height: 422px) {
-  .dialog .logo { display: none; }
-  .dialog .content { margin-top: 10px; }
+.viewport[data-compact] .card {
+  --gap: 10px;
+  --diameter: 52px;
+  padding-block: 12px;
+  border-radius: 32px;
+}
+
+.viewport[data-compact] .tabs { margin-right: 24px; width: calc(100% - 24px); }
+.viewport[data-compact] .close { top: 14px; right: 7px; }
+.viewport[data-compact] h3 { font-size: 23px; }
+.viewport[data-compact] p { font-size: 13px; margin-top: 5px; }
+.viewport[data-compact] .actions { padding-bottom: 22px; }
+.viewport[data-compact] .caption { top: calc(100% + 6px); }
+
+/* Keep the SVG and its filter at a fixed size. Scale the surface and reclaim
+   the extra space with equal margins, including on intermediate heights. */
+.viewport[data-compact] .logo {
+  margin-block: calc(48px - var(--logo) / 2);
+  scale: .54;
+}
+
+/* Leave a 10px gap between tabs and title. Keep the orbit mounted so the
+   entrance animation never replays when the keyboard closes. */
+.viewport[data-collapse-logo] .logo {
+  margin-block: calc(5px - var(--logo) / 2);
+  opacity: 0;
+  scale: 0;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

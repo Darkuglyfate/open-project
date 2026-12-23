@@ -76,31 +76,34 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   useLayoutEffect(() => {
     const form = formRef.current;
     if (!form) return;
-    const overlay = form.closest<HTMLElement>(`.${styles.overlay}`);
+    const scroller = form.closest<HTMLElement>(`.${styles.viewport}`);
     const viewport = window.visualViewport;
     let frame = 0;
 
-    // On iOS the keyboard can shrink and pan the visual viewport without
-    // changing the layout viewport used by position: fixed.
-    function alignOverlay() {
-      if (overlay && viewport) {
-        overlay.style.top = `${viewport.offsetTop}px`;
-        overlay.style.height = `${viewport.height}px`;
-      }
+    // Keep the backdrop fixed. Start the layout and height transitions together
+    // even when iOS reports the whole keyboard resize in a single event.
+    function alignViewport() {
+      if (!scroller) return;
+      const height = viewport?.height ?? window.innerHeight;
+      scroller.style.top = `${viewport?.offsetTop ?? 0}px`;
+      scroller.style.height = `${height}px`;
+      scroller.toggleAttribute("data-compact", height <= 554);
+      scroller.toggleAttribute("data-collapse-logo", height <= 446);
     }
 
     function revealField() {
-      alignOverlay();
       const field = form.querySelector("input:focus, textarea:focus")?.parentElement;
       if (!field) return;
-      const start = (viewport?.offsetTop ?? 0) + 12;
-      const available = (viewport?.height ?? window.innerHeight) - 24;
+      // Use the current frame's bounds, not the final keyboard height.
+      const bounds = scroller?.getBoundingClientRect();
+      const start = (bounds?.top ?? viewport?.offsetTop ?? 0) + 12;
+      const available = (bounds?.height ?? viewport?.height ?? window.innerHeight) - 24;
       const { top, bottom } = field.getBoundingClientRect();
       // Include the action row if it fits without losing the top of the field.
-      const target = overlay ? Math.min(form.getBoundingClientRect().bottom, top + available) : bottom;
+      const target = scroller ? Math.min(form.getBoundingClientRect().bottom, top + available) : bottom;
       const delta = top < start ? top - start : Math.max(0, target - start - available);
       if (!delta) return;
-      if (overlay) overlay.scrollTop += delta;
+      if (scroller) scroller.scrollTop += delta;
       else window.scrollBy({ top: delta, behavior: "instant" });
     }
 
@@ -109,18 +112,25 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
       frame = requestAnimationFrame(revealField);
     }
 
-    alignOverlay();
+    const observer = scroller && new ResizeObserver(revealField);
+    if (scroller) {
+      alignViewport();
+      observer.observe(scroller);
+      observer.observe(form);
+    }
+    const resize = scroller ? alignViewport : scheduleReveal;
     form.addEventListener("focusin", scheduleReveal);
-    viewport?.addEventListener("resize", scheduleReveal);
+    viewport?.addEventListener("resize", resize);
     // Panning must not snap the scroll position back to the focused field.
-    viewport?.addEventListener("scroll", alignOverlay);
-    window.addEventListener("resize", scheduleReveal);
+    viewport?.addEventListener("scroll", alignViewport);
+    window.addEventListener("resize", resize);
     return () => {
       cancelAnimationFrame(frame);
+      observer?.disconnect();
       form.removeEventListener("focusin", scheduleReveal);
-      viewport?.removeEventListener("resize", scheduleReveal);
-      viewport?.removeEventListener("scroll", alignOverlay);
-      window.removeEventListener("resize", scheduleReveal);
+      viewport?.removeEventListener("resize", resize);
+      viewport?.removeEventListener("scroll", alignViewport);
+      window.removeEventListener("resize", resize);
     };
   }, []);
 
@@ -318,14 +328,16 @@ export function StudioFormDialog({ children, onSend, projectRequired = false }: 
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay}>
-          <Dialog.Content className={styles.dialog} style={origin} aria-describedby={undefined}
-            onOpenAutoFocus={event => {
-              event.preventDefault();
-              (event.target as HTMLElement).focus({ preventScroll: true });
-            }}>
-            <Dialog.Title className="sr-only">Обсудить проект</Dialog.Title>
-            <StudioForm modal onSend={onSend} projectRequired={projectRequired} />
-          </Dialog.Content>
+          <div className={styles.viewport}>
+            <Dialog.Content className={styles.dialog} style={origin} aria-describedby={undefined}
+              onOpenAutoFocus={event => {
+                event.preventDefault();
+                (event.target as HTMLElement).focus({ preventScroll: true });
+              }}>
+              <Dialog.Title className="sr-only">Обсудить проект</Dialog.Title>
+              <StudioForm modal onSend={onSend} projectRequired={projectRequired} />
+            </Dialog.Content>
+          </div>
         </Dialog.Overlay>
       </Dialog.Portal>
     </Dialog.Root>
