@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, Check, Pencil, Phone, UserRound, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
 import styles from "./StudioForm.module.css";
 
 const steps = [
@@ -14,24 +14,74 @@ type FormProps = {
   modal?: boolean;
 };
 
+// Keep quick taps visible for a few frames even after the finger lifts.
+function useButtonPress() {
+  const [pressed, setPressed] = useState(false);
+  const release = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const started = useRef(0);
+
+  useEffect(() => () => clearTimeout(release.current), []);
+
+  return {
+    "data-pressed": pressed || undefined,
+    onPointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+      if (!event.isPrimary || event.button !== 0) return;
+      clearTimeout(release.current);
+      started.current = performance.now();
+      setPressed(true);
+    },
+    onPointerUp(event: React.PointerEvent<HTMLButtonElement>) {
+      if (!event.isPrimary || !started.current) return;
+      const remaining = Math.max(0, 105 - (performance.now() - started.current));
+      started.current = 0;
+      release.current = setTimeout(() => setPressed(false), remaining);
+      if (event.pointerType === "touch" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        navigator.vibrate?.(10);
+      }
+    },
+    onPointerCancel() {
+      started.current = 0;
+      setPressed(false);
+    },
+    onPointerLeave() {
+      if (started.current) {
+        started.current = 0;
+        setPressed(false);
+      }
+    },
+  };
+}
+
 export function StudioForm({ onSend, modal = false }: FormProps) {
   const [step, setStep] = useState(0);
   const [values, setValues] = useState(["", "", ""]);
   const [status, setStatus] = useState<"editing" | "sending" | "sent" | "error">("editing");
   const formRef = useRef<HTMLFormElement>(null);
   const focusField = useRef(false);
-  const { title, hint, label, icon: Icon } = steps[step];
+  const backPress = useButtonPress();
+  const nextPress = useButtonPress();
   const last = step === steps.length - 1;
   const sending = status === "sending";
   const sent = status === "sent";
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focusField.current) {
-      formRef.current?.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
-      formRef.current?.scrollIntoView({ block: "nearest" });
+      const input = formRef.current?.querySelector<HTMLElement>("input:enabled, textarea:enabled");
+      input?.focus({ preventScroll: true });
+      if (input) {
+        const { top, bottom } = input.getBoundingClientRect();
+        const view = window.visualViewport;
+        const start = view?.offsetTop ?? 0;
+        if (top < start || bottom > start + (view?.height ?? window.innerHeight)) {
+          input.scrollIntoView({
+            block: "nearest",
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          });
+        }
+      }
       focusField.current = false;
     } else if (sent) {
-      formRef.current?.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+      formRef.current?.querySelector<HTMLElement>('[role="status"] h3')?.focus({ preventScroll: true });
     }
   }, [step, sent]);
 
@@ -59,17 +109,6 @@ export function StudioForm({ onSend, modal = false }: FormProps) {
     }
   }
 
-  const field = {
-    value: values[step],
-    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      const value = event.target.value;
-      setValues(values.map((previous, index) => index === step ? value : previous));
-    },
-    placeholder: " ",
-    required: !last || !modal,
-    "aria-label": label,
-  };
-
   return (
     <form ref={formRef} className={styles.card} data-status={status} data-step={step}
       onSubmit={submit} aria-label="Связь со студией" aria-busy={sending}>
@@ -91,59 +130,80 @@ export function StudioForm({ onSend, modal = false }: FormProps) {
 
       <div className={styles.logo} aria-hidden="true">
         <img src="/images/logo.png" alt="" />
-        <span className={styles.light} />
+        <span className={styles.orbit}><span className={styles.light} /></span>
       </div>
 
-      {sent || sending ? (
-        <div role="status" className={styles.result}>
-          <h3 tabIndex={-1}>{sent ? "Заявка отправлена!" : "Отправляем заявку…"}</h3>
-          <p>{sent ? "Спасибо! Мы свяжемся с вами в ближайшее время." : "Студия «Артальянс»"}</p>
-          <span className={styles.badge} aria-hidden="true">
-            {sent ? <Check size={32} strokeWidth={1.8} /> : <span className={styles.spinner} />}
-          </span>
-          {sent && (modal ? <Dialog.Close type="button">Закрыть</Dialog.Close> :
-            <button type="button" onClick={() => {
-              setValues(["", "", ""]);
-              goTo(0);
-            }}>Отправить ещё</button>)}
-        </div>
-      ) : (
-        <>
-          <div className={styles.panel} key={step}>
-            <h3 aria-live="polite">{title}</h3>
-            <p>{last && modal ? "Описание можно пропустить" : hint}</p>
-            <label className={styles.field}>
-              <Icon size={19} strokeWidth={1.4} aria-hidden="true" />
-              {last ? (
-                <textarea {...field} name="project" rows={3} />
-              ) : (
-                <input {...field} type={step === 0 ? "text" : "tel"} name={step === 0 ? "name" : "phone"}
-                  autoComplete={step === 0 ? "name" : "tel"} enterKeyHint="next" />
-              )}
-              <span>{label}</span>
-            </label>
+      <div className={styles.content}>
+        {(sent || sending) && (
+          <div role="status" className={styles.result}>
+            <h3 tabIndex={-1}>{sent ? "Заявка отправлена!" : "Отправляем заявку…"}</h3>
+            <p>{sent ? "Спасибо! Мы свяжемся с вами в ближайшее время." : "Студия «Артальянс»"}</p>
+            <span className={styles.badge} aria-hidden="true">
+              {sent ? <Check size={32} strokeWidth={1.8} /> : <span className={styles.spinner} />}
+            </span>
+            {sent && (modal ? <Dialog.Close type="button">Закрыть</Dialog.Close> :
+              <button type="button" onClick={() => {
+                setValues(["", "", ""]);
+                goTo(0);
+              }}>Отправить ещё</button>)}
+          </div>
+        )}
+        <fieldset className={styles.editor} disabled={sending || sent} aria-hidden={sending || sent}>
+          <div className={styles.panels}>
+            {steps.map(({ tab, title, hint, label, icon: Icon }, index) => {
+              const project = index === steps.length - 1;
+              const active = index === step;
+              const field = {
+                value: values[index],
+                onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+                  const value = event.target.value;
+                  setValues(previous => previous.map((item, i) => i === index ? value : item));
+                },
+                placeholder: " ",
+                disabled: !active,
+                required: !project || !modal,
+                "aria-label": label,
+              };
+
+              return (
+                <div key={tab} className={styles.panel} aria-hidden={!active}
+                  data-position={active ? "current" : index < step ? "before" : "after"}>
+                  <h3 aria-live="polite">{title}</h3>
+                  <p>{project && modal ? "Описание можно пропустить" : hint}</p>
+                  <label className={styles.field}>
+                    <Icon size={19} strokeWidth={1.4} aria-hidden="true" />
+                    {project ? (
+                      <textarea {...field} name="project" rows={3} />
+                    ) : (
+                      <input {...field} type={index === 0 ? "text" : "tel"} name={index === 0 ? "name" : "phone"}
+                        autoComplete={index === 0 ? "name" : "tel"} enterKeyHint="next" />
+                    )}
+                    <span>{label}</span>
+                  </label>
+                </div>
+              );
+            })}
           </div>
           <div className={styles.dots} aria-hidden="true">
             {steps.map(({ tab }, index) => <span className={index === step ? styles.active : ""} key={tab} />)}
           </div>
           <div className={styles.actions}>
-            {step > 0 && (
-              <button type="button" className={styles.back} onClick={() => goTo(step - 1)}>
-                <ArrowLeft size={30} strokeWidth={1.55} aria-hidden="true" />
-                <span className={styles.caption}>Назад</span>
-              </button>
-            )}
-            <button type="submit" className={styles.next} aria-label={last ? "Отправить заявку" : "Далее"}>
-              <span className={styles.send}>Отправить</span>
+            <button {...backPress} type="button" className={styles.back} disabled={step === 0}
+              aria-hidden={step === 0} onClick={() => goTo(step - 1)}>
+              <ArrowLeft size={30} strokeWidth={1.55} aria-hidden="true" />
+              <span className={styles.caption}>Назад</span>
+            </button>
+            <button {...nextPress} type="submit" className={styles.next} aria-label={last ? "Отправить заявку" : "Далее"}>
+              <span className={styles.send} aria-hidden="true">Отправить</span>
               <ArrowRight size={30} strokeWidth={1.55} aria-hidden="true" />
-              {!last && <span className={styles.caption} aria-hidden="true">Далее</span>}
+              <span className={styles.caption} aria-hidden="true">Далее</span>
             </button>
           </div>
           {status === "error" && (
             <p className={styles.error} role="alert">Ошибка отправки. Попробуйте позже или напишите нам напрямую.</p>
           )}
-        </>
-      )}
+        </fieldset>
+      </div>
     </form>
   );
 }

@@ -40,7 +40,10 @@
   --raised: linear-gradient(133deg, #f5f4f2, #eae8e6 90%);
   --up: -6px -6px 13px #fff, 7px 8px 14px #42393332, inset 1px 1px 2px #ffffff88;
   --inset: inset 4px 5px 9px #4139322d, inset -5px -6px 10px #ffffffef, 0 1px 2px #ffffff90;
-  --gap: clamp(18px, 6vw, 27px);
+  --gap: clamp(16px, 5vw, 22px);
+  --slide: 430ms cubic-bezier(.22,.75,.19,1);
+  --diameter: 68px;
+  --spacing: clamp(18px, 7vw, 32px);
   --logo: clamp(116px, 37vw, 150px);
   position: relative;
   isolation: isolate;
@@ -70,6 +73,8 @@
   color: inherit;
   border-radius: 999px;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .card button:focus-visible {
@@ -117,7 +122,7 @@
   border-radius: inherit;
   background: var(--raised);
   box-shadow: -3px -3px 6px white, 3px 4px 7px #42393329;
-  transition: transform .44s cubic-bezier(.22,1,.36,1);
+  transition: transform var(--slide);
 }
 
 .tabs button {
@@ -130,7 +135,11 @@
 }
 
 .tabs button[aria-current] { color: #201f1e; font-weight: 550; }
-.tabs button:enabled:hover { color: #ab3528; }
+.tabs button:enabled:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) {
+  .tabs button:enabled:hover { color: #ab3528; }
+  .actions button:enabled:hover { transform: translateY(-2px); }
+}
 .tabs button:disabled { cursor: default; }
 .brand { font-size: 12px; text-transform: uppercase; letter-spacing: .24em; font-weight: 550; }
 
@@ -163,6 +172,12 @@
   filter: contrast(1.4);
 }
 
+.orbit {
+  position: absolute;
+  inset: 0;
+  animation: orbit 1.15s linear infinite paused;
+}
+
 .light {
   inset: 0;
   filter: drop-shadow(0 0 4px #ff412caa);
@@ -186,9 +201,62 @@
   box-shadow: 0 0 6px 2px #ff4a3088;
 }
 
-.panel, .result {
+.content {
+  display: grid;
   width: 100%;
-  animation: appear .38s cubic-bezier(.2,.8,.25,1);
+}
+
+.editor, .result {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  transition: opacity .25s ease-out;
+}
+
+.editor:disabled {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .14s, visibility 0s .14s;
+}
+
+.panels {
+  display: grid;
+  width: 100%;
+  isolation: isolate;
+}
+
+.panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  transform: translateX(16px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: transform var(--slide), opacity .16s ease-out, visibility 0s .16s;
+}
+
+.panel[data-position="before"] { transform: translateX(-16px); }
+
+.panel[data-position="current"] {
+  opacity: 1;
+  visibility: inherit;
+  pointer-events: inherit;
+  transform: translateX(0);
+  transition: transform var(--slide), opacity .29s ease-out .1s, visibility 0s;
+}
+
+.result {
+  width: 100%;
+  animation: appear .36s .09s cubic-bezier(.2,.8,.25,1) both;
 }
 
 .card h3 {
@@ -232,7 +300,8 @@
 .field span {
   left: 45px;
   font: 400 15px StudioInter, Arial, sans-serif;
-  transition: top .2s, font-size .2s;
+  transform-origin: left center;
+  transition: transform .2s;
 }
 
 .field input, .field textarea {
@@ -250,10 +319,11 @@
   height: 66px;
 }
 
-.field input:focus + span, .field input:not(:placeholder-shown) + span, .field textarea + span {
-  top: 17px;
-  font-size: 12px;
+.field input:focus + span, .field input:not(:placeholder-shown) + span {
+  transform: translateY(calc(-50% - 16px)) scale(.8);
 }
+
+.panel:not(:last-child) .field { margin-top: calc(var(--gap) + 14px); }
 
 .field textarea {
   padding: 33px 16px 10px;
@@ -262,8 +332,8 @@
   resize: vertical;
 }
 
-.card[data-step="2"] .field svg { top: 18px; width: 16px; }
-.field textarea + span { left: 38px; top: 19px; }
+.panel:last-child .field svg { top: 18px; width: 16px; }
+.field textarea + span { left: 38px; top: 19px; font-size: 12px; }
 
 .dots {
   display: flex;
@@ -289,57 +359,96 @@
 .actions {
   display: flex;
   justify-content: center;
-  gap: clamp(18px, 7vw, 32px);
+  gap: var(--spacing);
   width: 100%;
   padding-bottom: 29px;
 }
 
-.back, .next { position: relative; }
-.back { animation: appear .32s ease-out; }
-
 .back, .next, .badge {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 68px;
-  width: 68px;
+  height: var(--diameter);
+  width: var(--diameter);
   border-radius: 999px;
   background: var(--raised);
   box-shadow: var(--up);
-  transition: width .4s ease, box-shadow .18s ease, transform .18s ease;
 }
+
+.actions button {
+  isolation: isolate;
+  transition: translate var(--slide), width var(--slide), opacity .25s,
+    transform .28s cubic-bezier(.2,1.5,.4,1), box-shadow .2s;
+}
+
+.actions button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--inset);
+  opacity: 0;
+  transition: opacity .23s;
+}
+
+.actions button:enabled:is(:active, [data-pressed]) {
+  transform: translateY(2px) scale(.935);
+  box-shadow: 0 1px 2px #4239331f;
+  transition-duration: .43s, .43s, .25s, .065s, .075s;
+}
+
+.actions button:is(:active, [data-pressed])::before {
+  opacity: 1;
+  transition-duration: .07s;
+}
+
+/* Slide from one centred button to two, without inserting a new flex item. */
+.back[aria-hidden="true"] {
+  opacity: 0;
+  translate: 14px 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: translate var(--slide), opacity .2s, visibility 0s .2s;
+}
+
+.card[data-step="0"] .next { translate: calc((var(--diameter) + var(--spacing)) / -2) 0; }
 
 .send {
-  overflow: hidden;
+  position: absolute;
   white-space: nowrap;
-  max-width: 0;
   opacity: 0;
+  transform: translateX(-24px);
   font-size: 17px;
   font-weight: 500;
-  transition: max-width .45s, opacity .24s;
+  transition: opacity .12s, transform var(--slide);
 }
 
-.card[data-step="2"] .next { width: min(178px, calc(100% - 96px)); }
-.card[data-step="2"] .next .send { max-width: 120px; opacity: 1; margin-right: 9px; }
-.card[data-step="2"] .next svg { width: 24px; }
+.next svg { transition: transform var(--slide); }
+.card[data-step="2"] .next { width: min(178px, calc(100% - var(--diameter) - var(--spacing))); }
+.card[data-step="2"] .send { transform: translateX(-17px); opacity: 1; transition-delay: .13s, 0s; }
+.card[data-step="2"] .next svg { transform: translateX(50px) scale(.8); }
 .card[data-step="2"] .logo { transform: scale(.91); }
-.back:hover, .next:hover { transform: translateY(-2px); }
-.back:active, .next:active { transform: scale(.94); box-shadow: var(--inset); }
+
 .caption {
   position: absolute;
   top: calc(100% + 11px);
   font-size: 13px;
   white-space: nowrap;
+  transition: opacity .18s ease-in .14s;
 }
 
+.card[data-step="2"] .next .caption { opacity: 0; transition-delay: 0s; }
+
 .card .error { color: #a5251c; margin-top: 20px; }
-.card[data-status="sending"] .light { animation-duration: .85s; }
+.card[data-status="sending"] .orbit { animation-play-state: running; }
 .card[data-status="sent"] .light { animation: complete .9s ease-out both; }
 .card[data-status="sent"] .light::before { background: var(--accent); }
 .card[data-status="sent"] .light::after { display: none; }
 .card .result p { max-width: 245px; min-height: 48px; margin: 14px auto; }
 .card .result button { text-decoration: underline; text-underline-offset: 4px; padding: 10px; }
-.result { min-height: 260px; }
+.result { align-self: center; z-index: 1; }
 .badge { margin: 30px auto 12px; color: var(--accent); }
 .badge svg { stroke-dasharray: 30; animation: check .5s ease-out both; }
 .spinner {
@@ -358,21 +467,18 @@
 @keyframes check { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
 
 @media (max-height: 710px) {
-  .card { --gap: 17px; --logo: 116px; }
-  .result { min-height: 224px; }
+  .card { --gap: 15px; --logo: 116px; }
 }
 
 @media (max-width: 360px) {
-  .card { padding-inline: 19px; }
-  .actions { gap: 16px; }
-  .actions button { width: 58px; height: 58px; }
+  .card { padding-inline: 19px; --diameter: 58px; --spacing: 16px; }
   .card[data-step="2"] .next { width: min(165px, calc(100% - 74px)); }
   .send { font-size: 16px; }
   .dialog .tabs { width: calc(100% - 36px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .overlay, .dialog, .card *, .card *::after, .card *::before {
+  .overlay, .dialog, .card, .card *, .card *::after, .card *::before {
     animation: none !important;
     transition: none !important;
   }
