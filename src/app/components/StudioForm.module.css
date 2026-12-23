@@ -241,11 +241,10 @@
 .logo::before { inset: 6.5%; border: 1px solid #928b8416; }
 .logo::after { inset: 17%; background: var(--raised); box-shadow: var(--up); }
 
-.logo img {
+.logo > svg {
   z-index: 1;
   width: 47%;
-  mix-blend-mode: multiply;
-  filter: contrast(1.4);
+  height: auto;
 }
 
 .orbit {

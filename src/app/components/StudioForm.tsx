@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, Check, Pencil, Phone, UserRound, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
 import styles from "./StudioForm.module.css";
 
 const steps = [
@@ -54,6 +54,7 @@ function useButtonPress() {
 }
 
 export function StudioForm({ onSend, modal = false, projectRequired = true }: FormProps) {
+  const inkId = useId();
   const [step, setStep] = useState(0);
   const [values, setValues] = useState(["", "", ""]);
   const [status, setStatus] = useState<"editing" | "sending" | "sent" | "error">("editing");
@@ -130,7 +131,19 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
       )}
 
       <div className={styles.logo} aria-hidden="true">
-        <img src="/images/logo.png" alt="" />
+        <svg viewBox="0 0 556 395" focusable="false">
+          <defs>
+            {/* Map the logo's dark ink to opacity so the raised surface shows through. */}
+            <filter id={inkId} colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values="
+                0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                -0.42 -0.84 -0.14 1.2 0" />
+            </filter>
+          </defs>
+          <image href="/images/logo.png" width="556" height="395" filter={`url(#${inkId})`} />
+        </svg>
         <span className={styles.orbit}><span className={styles.light} /></span>
       </div>
 
