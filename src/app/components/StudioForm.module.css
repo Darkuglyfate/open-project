@@ -27,10 +27,13 @@
 
 .overlay {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100%;
+  box-sizing: border-box;
+  container-type: size;
   z-index: 9999;
   display: flex;
-  padding: 18px 16px;
+  padding: 12px 16px;
   overflow: hidden auto;
   overscroll-behavior: contain;
   background: rgba(45,52,53,.56);
@@ -43,7 +46,7 @@
   outline: none;
   /* The overlay centres the card, or aligns it to the top on short screens. */
   --start-x: calc(var(--from-x, 50vw) - 50vw);
-  --start-y: calc(var(--from-y, 50dvh) - max(50dvh, 50% + 18px));
+  --start-y: calc(var(--from-y, 50dvh) - max(50dvh, 50% + 12px));
   --seed: inset(calc(50% - 21px) calc(50% - 54px) round 13px);
   --corner: clamp(36px, 12vw, 56px);
 }
@@ -593,6 +596,28 @@
   .card[data-step="2"] .next { width: min(165px, calc(100% - 74px)); }
   .send { font-size: 16px; }
   .dialog .tabs { width: calc(100% - 36px); }
+}
+
+/* Use the space above the keyboard, which can be much shorter than 100dvh. */
+@container (max-height: 530px) {
+  .dialog .card {
+    --gap: 10px;
+    --logo: 76px;
+    --diameter: 52px;
+    padding-block: 12px;
+    border-radius: 32px;
+  }
+  .dialog .tabs { align-self: flex-start; width: calc(100% - 24px); }
+  .dialog .close { top: 14px; right: 7px; }
+  .dialog h3 { font-size: 23px; }
+  .dialog p { font-size: 13px; margin-top: 5px; }
+  .dialog .actions { padding-bottom: 22px; }
+  .dialog .caption { top: calc(100% + 6px); }
+}
+
+@container (max-height: 422px) {
+  .dialog .logo { display: none; }
+  .dialog .content { margin-top: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

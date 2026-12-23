@@ -74,6 +74,57 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   const sent = status === "sent";
 
   useLayoutEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const overlay = form.closest<HTMLElement>(`.${styles.overlay}`);
+    const viewport = window.visualViewport;
+    let frame = 0;
+
+    // On iOS the keyboard can shrink and pan the visual viewport without
+    // changing the layout viewport used by position: fixed.
+    function alignOverlay() {
+      if (overlay && viewport) {
+        overlay.style.top = `${viewport.offsetTop}px`;
+        overlay.style.height = `${viewport.height}px`;
+      }
+    }
+
+    function revealField() {
+      alignOverlay();
+      const field = form.querySelector("input:focus, textarea:focus")?.parentElement;
+      if (!field) return;
+      const start = (viewport?.offsetTop ?? 0) + 12;
+      const available = (viewport?.height ?? window.innerHeight) - 24;
+      const { top, bottom } = field.getBoundingClientRect();
+      // Include the action row if it fits without losing the top of the field.
+      const target = overlay ? Math.min(form.getBoundingClientRect().bottom, top + available) : bottom;
+      const delta = top < start ? top - start : Math.max(0, target - start - available);
+      if (!delta) return;
+      if (overlay) overlay.scrollTop += delta;
+      else window.scrollBy({ top: delta, behavior: "instant" });
+    }
+
+    function scheduleReveal() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(revealField);
+    }
+
+    alignOverlay();
+    form.addEventListener("focusin", scheduleReveal);
+    viewport?.addEventListener("resize", scheduleReveal);
+    // Panning must not snap the scroll position back to the focused field.
+    viewport?.addEventListener("scroll", alignOverlay);
+    window.addEventListener("resize", scheduleReveal);
+    return () => {
+      cancelAnimationFrame(frame);
+      form.removeEventListener("focusin", scheduleReveal);
+      viewport?.removeEventListener("resize", scheduleReveal);
+      viewport?.removeEventListener("scroll", alignOverlay);
+      window.removeEventListener("resize", scheduleReveal);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
     const field = projectRef.current;
     if (voice.active && field) field.scrollTop = field.scrollHeight;
   }, [voice.active, values[2]]);
@@ -82,17 +133,6 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
     if (focusField.current) {
       const input = formRef.current?.querySelector<HTMLElement>("input:enabled, textarea:enabled");
       input?.focus({ preventScroll: true });
-      if (input) {
-        const { top, bottom } = input.getBoundingClientRect();
-        const view = window.visualViewport;
-        const start = view?.offsetTop ?? 0;
-        if (top < start || bottom > start + (view?.height ?? window.innerHeight)) {
-          input.scrollIntoView({
-            block: "nearest",
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          });
-        }
-      }
       focusField.current = false;
     } else if (sent) {
       formRef.current?.querySelector<HTMLElement>('[role="status"] h3')?.focus({ preventScroll: true });
