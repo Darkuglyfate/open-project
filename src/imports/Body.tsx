@@ -125,15 +125,17 @@ function Container4() {
 
 function Button() {
   return (
-    <div
-      className="bg-[#2d3435] content-stretch flex flex-col items-center justify-center px-[24px] py-[13px] sm:px-[40px] sm:py-[21px] relative w-full sm:w-auto cursor-pointer hover:bg-[#404d4e] transition-colors"
-      data-name="Button"
-      onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-    >
-      <div className="flex flex-col font-['Manrope:Extra_Bold',sans-serif] justify-center leading-[0] not-italic relative shrink-0 text-[#f9f9f9] text-[14px] sm:text-[16px] text-center w-full sm:w-[153.55px]">
-        <p className="leading-[20px]">Рассчитать проект</p>
-      </div>
-    </div>
+    <StudioFormDialog onSend={sendStudioRequest} projectRequired>
+      <button
+        type="button"
+        className="bg-[#2d3435] content-stretch flex flex-col items-center justify-center px-[24px] py-[13px] sm:px-[40px] sm:py-[21px] relative w-full sm:w-auto cursor-pointer hover:bg-[#404d4e] transition-colors"
+        data-name="Button"
+      >
+        <span className="font-['Manrope:Extra_Bold',sans-serif] leading-[20px] text-[#f9f9f9] text-[14px] sm:text-[16px] text-center w-full sm:w-[153.55px]">
+          Рассчитать проект
+        </span>
+      </button>
+    </StudioFormDialog>
   );
 }
 
@@ -1960,12 +1962,14 @@ function Container79() {
             >
               +7 (968) 377-27-70
             </a>
-            <button
-              onClick={() => { toggleMobileMenu(false); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }}
-              className="w-full bg-[#2d3435] text-[#f9f9f9] font-['Manrope:Semi_Bold',sans-serif] text-[16px] py-[16px] hover:bg-[#404d4e] transition-colors"
-            >
-              Обсудить проект
-            </button>
+            <StudioFormDialog onSend={sendStudioRequest} projectRequired>
+              <button
+                type="button"
+                className="w-full bg-[#2d3435] text-[#f9f9f9] font-['Manrope:Semi_Bold',sans-serif] text-[16px] py-[16px] hover:bg-[#404d4e] transition-colors"
+              >
+                Обсудить проект
+              </button>
+            </StudioFormDialog>
           </div>
         </div>
       )}

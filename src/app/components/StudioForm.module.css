@@ -14,23 +14,99 @@
   unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF;
 }
 
+.trigger {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s, scale .2s ease-out;
+}
+
+.trigger:is(:active, [data-pressed]) {
+  scale: .97;
+  transition-duration: .07s;
+}
+
 .overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: flex;
   padding: 18px 16px;
-  overflow-y: auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   background: rgba(45,52,53,.56);
   backdrop-filter: blur(6px);
-  animation: fade .22s ease-out;
 }
 
 .dialog {
   width: min(100%, 378px);
   margin: auto;
   outline: none;
-  animation: appear .36s cubic-bezier(.2,.8,.25,1);
+  /* The overlay centres the card, or aligns it to the top on short screens. */
+  --start-x: calc(var(--from-x, 50vw) - 50vw);
+  --start-y: calc(var(--from-y, 50dvh) - max(50dvh, 50% + 18px));
+  --seed: inset(calc(50% - 21px) calc(50% - 54px) round 13px);
+  --corner: clamp(36px, 12vw, 56px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay[data-state="open"] { animation: dim .43s ease-out; }
+
+  .dialog[data-state="open"] {
+    animation: unfold .5s cubic-bezier(.32,.57,.21,1);
+  }
+
+  .dialog[data-state="open"] .card {
+    animation: cardSurface .66s ease-out;
+  }
+
+  .dialog[data-state="open"] .card > * {
+    animation: reveal .3s .29s cubic-bezier(.2,.8,.25,1) backwards;
+  }
+
+  .dialog[data-state="open"] .card > .logo { animation-delay: .22s; }
+  .dialog[data-state="open"] .card > .content { animation-delay: .34s; }
+
+  .overlay[data-state="closed"] { animation: undim .32s ease-in both; }
+  .dialog[data-state="closed"] { animation: fold .31s cubic-bezier(.55,.05,.7,.4) both; }
+  .dialog[data-state="closed"] .card > * { animation: fade .13s ease-in reverse both; }
+}
+
+@keyframes dim {
+  from { background-color: transparent; backdrop-filter: blur(0); }
+}
+
+@keyframes undim {
+  to { background-color: transparent; backdrop-filter: blur(0); }
+}
+
+@keyframes unfold {
+  0%, 6% {
+    transform: translate3d(var(--start-x), var(--start-y), 0);
+    clip-path: var(--seed);
+  }
+  86% {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 round var(--corner));
+  }
+  100% { clip-path: inset(-100px round var(--corner)); }
+}
+
+@keyframes fold {
+  from { clip-path: inset(-80px round var(--corner)); }
+  to {
+    transform: translate3d(var(--start-x), var(--start-y), 0);
+    clip-path: var(--seed);
+    opacity: 0;
+  }
+}
+
+@keyframes cardSurface {
+  0%, 14% { background-color: white; }
+  0%, 74% { box-shadow: 0 24px 70px transparent, inset 1px 1px 2px #fff; }
+}
+
+@keyframes reveal {
+  from { opacity: 0; translate: 0 7px; }
 }
 
 .card {
@@ -478,7 +554,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .overlay, .dialog, .card, .card *, .card *::after, .card *::before {
+  .trigger:is(:active, [data-pressed]) { scale: 1; }
+  .trigger, .overlay, .dialog, .card, .card *, .card *::after, .card *::before {
     animation: none !important;
     transition: none !important;
   }

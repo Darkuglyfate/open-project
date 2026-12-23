@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, Check, Pencil, Phone, UserRound, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
 import styles from "./StudioForm.module.css";
 
 const steps = [
@@ -12,6 +12,7 @@ const steps = [
 type FormProps = {
   onSend: (name: string, phone: string, project: string) => Promise<unknown>;
   modal?: boolean;
+  projectRequired?: boolean;
 };
 
 // Keep quick taps visible for a few frames even after the finger lifts.
@@ -52,7 +53,7 @@ function useButtonPress() {
   };
 }
 
-export function StudioForm({ onSend, modal = false }: FormProps) {
+export function StudioForm({ onSend, modal = false, projectRequired = true }: FormProps) {
   const [step, setStep] = useState(0);
   const [values, setValues] = useState(["", "", ""]);
   const [status, setStatus] = useState<"editing" | "sending" | "sent" | "error">("editing");
@@ -161,7 +162,7 @@ export function StudioForm({ onSend, modal = false }: FormProps) {
                 },
                 placeholder: " ",
                 disabled: !active,
-                required: !project || !modal,
+                required: !project || projectRequired,
                 "aria-label": label,
               };
 
@@ -169,7 +170,7 @@ export function StudioForm({ onSend, modal = false }: FormProps) {
                 <div key={tab} className={styles.panel} aria-hidden={!active}
                   data-position={active ? "current" : index < step ? "before" : "after"}>
                   <h3 aria-live="polite">{title}</h3>
-                  <p>{project && modal ? "Описание можно пропустить" : hint}</p>
+                  <p>{project && !projectRequired ? "Описание можно пропустить" : hint}</p>
                   <label className={styles.field}>
                     <Icon size={19} strokeWidth={1.4} aria-hidden="true" />
                     {project ? (
@@ -208,19 +209,32 @@ export function StudioForm({ onSend, modal = false }: FormProps) {
   );
 }
 
-export function StudioFormDialog({ children, onSend }: Pick<FormProps, "onSend"> & { children: ReactElement }) {
+type StudioDialogProps = Omit<FormProps, "modal"> & { children: ReactElement };
+
+export function StudioFormDialog({ children, onSend, projectRequired = false }: StudioDialogProps) {
+  const [origin, setOrigin] = useState<CSSProperties>();
+  const press = useButtonPress();
+
   return (
     <Dialog.Root>
-      <Dialog.Trigger asChild>{children}</Dialog.Trigger>
+      <Dialog.Trigger asChild {...press} className={styles.trigger} onClick={event => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        setOrigin({
+          "--from-x": `${rect.left + rect.width / 2}px`,
+          "--from-y": `${rect.top + rect.height / 2}px`,
+        } as CSSProperties);
+      }}>
+        {children}
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay}>
-          <Dialog.Content className={styles.dialog} aria-describedby={undefined}
+          <Dialog.Content className={styles.dialog} style={origin} aria-describedby={undefined}
             onOpenAutoFocus={event => {
               event.preventDefault();
               (event.target as HTMLElement).focus({ preventScroll: true });
             }}>
             <Dialog.Title className="sr-only">Обсудить проект</Dialog.Title>
-            <StudioForm modal onSend={onSend} />
+            <StudioForm modal onSend={onSend} projectRequired={projectRequired} />
           </Dialog.Content>
         </Dialog.Overlay>
       </Dialog.Portal>
