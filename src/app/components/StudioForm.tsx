@@ -1,17 +1,17 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowLeft, ArrowRight, Check, Mic, Pencil, Phone, Square, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Mail, Mic, Pencil, Phone, Plus, Square, UserRound, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
 import styles from "./StudioForm.module.css";
 import { useProjectDictation } from "./useProjectDictation";
 
 const steps = [
   { tab: "Имя", title: "Связь со студией", hint: "Как к вам обращаться?", label: "Ваше имя", icon: UserRound },
-  { tab: "Телефон", title: "Ваш телефон", hint: "Укажите номер для связи", label: "Телефон", icon: Phone },
+  { tab: "Контакты", title: "Ваши контакты", hint: "Укажите номер для связи", label: "Телефон", icon: Phone },
   { tab: "Проект", title: "Ваш проект", hint: "Опишите задачу для студии", label: "Описание проекта", icon: Pencil },
 ];
 
 type FormProps = {
-  onSend: (name: string, phone: string, project: string) => Promise<unknown>;
+  onSend: (name: string, phone: string, project: string, email?: string) => Promise<unknown>;
   modal?: boolean;
   projectRequired?: boolean;
 };
@@ -58,6 +58,10 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   const inkId = useId();
   const [step, setStep] = useState(0);
   const [values, setValues] = useState(["", "", ""]);
+  const [email, setEmail] = useState<{ value: string; valid: boolean } | null>(null);
+  const emailOpen = email !== null;
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<"editing" | "sending" | "sent" | "error">("editing");
   const formRef = useRef<HTMLFormElement>(null);
   const focusField = useRef(false);
@@ -149,6 +153,10 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
     }
   }, [step, sent]);
 
+  useLayoutEffect(() => {
+    if (emailOpen) emailRef.current?.focus({ preventScroll: true });
+  }, [emailOpen]);
+
   function goTo(next: number) {
     if (next > step && !formRef.current?.reportValidity()) return;
     if (next === step) return;
@@ -167,7 +175,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
     }
     setStatus("sending");
     try {
-      await onSend(values[0], values[1], values[2]);
+      await onSend(values[0], values[1], values[2], email?.value.trim() || undefined);
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -188,7 +196,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
           <span className={styles.slider} style={{ transform: `translateX(${step * 100}%)` }} />
           {steps.map(({ tab }, index) => (
             <button type="button" key={tab} aria-current={index === step ? "step" : undefined}
-              disabled={sending || (index > step + 1 && !values[1])}
+              disabled={sending || (index > step + 1 && (!values[1] || email?.valid === false))}
               onClick={() => goTo(index)}>{tab}</button>
           ))}
         </div>
@@ -222,6 +230,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
             {sent && (modal ? <Dialog.Close type="button">Закрыть</Dialog.Close> :
               <button type="button" onClick={() => {
                 setValues(["", "", ""]);
+                setEmail(null);
                 goTo(0);
               }}>Отправить ещё</button>)}
           </div>
@@ -230,6 +239,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
           <div className={styles.panels}>
             {steps.map(({ tab, title, hint, label, icon: Icon }, index) => {
               const project = index === steps.length - 1;
+              const contacts = index === 1;
               const active = index === step;
               const fieldId = `${inkId}-field-${index}`;
               const field = {
@@ -257,13 +267,14 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
                         : voice.touch ? "Можно диктовать с клавиатуры" : hint)}
                     </p>
                   ) : <p>{hint}</p>}
-                  <div className={styles.field}>
+                  <div className={contacts ? `${styles.field} ${styles.contactField}` : styles.field}>
                     <Icon size={19} strokeWidth={1.4} aria-hidden="true" />
                     {project ? (
                       <textarea {...field} name="project" rows={3} ref={projectRef} readOnly={voice.active}
                         className={voice.available ? styles.withMic : undefined} />
                     ) : (
                       <input {...field} type={index === 0 ? "text" : "tel"} name={index === 0 ? "name" : "phone"}
+                        ref={contacts ? phoneRef : undefined}
                         autoComplete={index === 0 ? "name" : "tel"} enterKeyHint="next" />
                     )}
                     <label htmlFor={fieldId}>{label}</label>
@@ -280,6 +291,37 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
                       </button>
                     )}
                   </div>
+                  {contacts && (
+                    <div className={styles.emailRow}>
+                      <button type="button" className={styles.addEmail} disabled={!active || emailOpen}
+                        aria-hidden={emailOpen} aria-controls={`${fieldId}-email`} aria-expanded={emailOpen}
+                        onClick={() => setEmail({ value: "", valid: true })}>
+                        <Plus size={16} aria-hidden="true" />
+                        Добавить почту
+                      </button>
+                      <div className={`${styles.field} ${styles.contactField}`} aria-hidden={!emailOpen}>
+                        <Mail size={18} strokeWidth={1.4} aria-hidden="true" />
+                        <input id={`${fieldId}-email`} ref={emailRef} name="email" type="email"
+                          autoComplete="email" autoCapitalize="none" spellCheck={false} enterKeyHint="next"
+                          placeholder=" " disabled={!active || !emailOpen} value={email?.value ?? ""}
+                          onChange={event => {
+                            const input = event.currentTarget;
+                            const valid = !input.validity.typeMismatch;
+                            input.setCustomValidity(valid ? "" : "Проверьте адрес почты или оставьте поле пустым.");
+                            setEmail({ value: input.value, valid });
+                          }} />
+                        <label htmlFor={`${fieldId}-email`}>Почта (по желанию)</label>
+                        <button type="button" className={styles.removeEmail} aria-label="Убрать почту"
+                          disabled={!active || !emailOpen} onClick={() => {
+                            emailRef.current?.setCustomValidity("");
+                            setEmail(null);
+                            phoneRef.current?.focus({ preventScroll: true });
+                          }}>
+                          <X size={17} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

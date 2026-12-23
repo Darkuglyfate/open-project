@@ -408,7 +408,67 @@
   transform: translateY(calc(-50% - 16px)) scale(.8);
 }
 
-.panel:not(:last-child) .field { margin-top: calc(var(--gap) + 14px); }
+.panel:first-child .field { margin-top: calc(var(--gap) + 14px); }
+
+/* The two contact rows share the same 112px as the project editor. */
+.contactField {
+  border-radius: 20px;
+}
+
+.contactField input {
+  height: 52px;
+  padding-block: 18px 2px;
+  font-size: 16px;
+}
+
+.contactField input:focus + label, .contactField input:not(:placeholder-shown) + label {
+  transform: translateY(calc(-50% - 11px)) scale(.76);
+}
+
+.emailRow {
+  display: grid;
+  margin-top: 8px;
+}
+
+.emailRow > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity .2s ease, translate .3s ease, visibility 0s, box-shadow .22s;
+}
+
+.emailRow > [aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 5px;
+  transition: opacity .15s, translate .2s ease, visibility 0s .15s;
+}
+
+.card .addEmail {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 5px;
+  padding-inline: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.addEmail svg { color: var(--accent); }
+.card .addEmail:active { scale: .96; }
+.emailRow .field { margin-top: 0; }
+.emailRow input { padding-right: 43px; }
+
+.card .removeEmail {
+  position: absolute;
+  right: 1px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
 
 .panel:last-child .field { padding-top: 33px; }
 
@@ -618,7 +678,7 @@
   }
   .dialog h3 { transition: font-size var(--keyboard); }
   .dialog p { transition: font-size var(--keyboard), margin-top var(--keyboard); }
-  .dialog .field { transition: box-shadow .22s, margin-top var(--keyboard); }
+  .dialog .panel > .field { transition: box-shadow .22s, margin-top var(--keyboard); }
   .dialog .dots { transition: margin-top var(--keyboard), margin-bottom var(--keyboard); }
   .dialog .actions { transition: padding-bottom var(--keyboard); }
   .dialog .caption { transition: opacity .18s ease-in .14s, top var(--keyboard); }

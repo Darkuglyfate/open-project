@@ -1462,14 +1462,14 @@ function Container67() {
   );
 }
 
-function sendStudioRequest(name: string, phone: string, project: string) {
+function sendStudioRequest(name: string, phone: string, project: string, email?: string) {
   return emailjs.send(
     "service_tgp68bo",
     "template_3u065yc",
     {
       from_name: name,
       phone,
-      message: project,
+      message: email ? [project, `Электронная почта: ${email}`].filter(Boolean).join("\n\n") : project,
       to_email: CONTACT_EMAIL,
     },
     "r6ocrylJ1S5_OiFhq"
