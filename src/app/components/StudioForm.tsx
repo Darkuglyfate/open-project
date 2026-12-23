@@ -243,15 +243,25 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
           <div role="status" className={styles.result}>
             <h3 tabIndex={-1}>{sent ? "Заявка отправлена!" : "Отправляем заявку…"}</h3>
             <p>{sent ? "Спасибо! Мы свяжемся с вами в ближайшее время." : "Студия «Артальянс»"}</p>
-            <span className={styles.badge} aria-hidden="true">
-              {sent ? <Check size={32} strokeWidth={1.8} /> : <span className={styles.spinner} />}
-            </span>
-            {sent && (modal ? <Dialog.Close type="button">Закрыть</Dialog.Close> :
-              <button type="button" onClick={() => {
-                setValues(["", "", ""]);
-                setEmail(null);
-                goTo(0);
-              }}>Отправить ещё</button>)}
+            <div className={styles.resultAction}>
+              {sending ? (
+                <span className={styles.badge} aria-hidden="true"><span className={styles.spinner} /></span>
+              ) : modal ? (
+                <Dialog.Close type="button">
+                  <Check size={14} strokeWidth={2.3} aria-hidden="true" />
+                  Закрыть
+                </Dialog.Close>
+              ) : (
+                <button type="button" onClick={() => {
+                  setValues(["", "", ""]);
+                  setEmail(null);
+                  goTo(0);
+                }}>
+                  <Check size={14} strokeWidth={2.3} aria-hidden="true" />
+                  Отправить ещё
+                </button>
+              )}
+            </div>
           </div>
         )}
         <fieldset className={styles.editor} disabled={sending || sent} aria-hidden={sending || sent}>
