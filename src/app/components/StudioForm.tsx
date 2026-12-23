@@ -1,7 +1,8 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowLeft, ArrowRight, Check, Pencil, Phone, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Mic, Pencil, Phone, Square, UserRound, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
 import styles from "./StudioForm.module.css";
+import { useProjectDictation } from "./useProjectDictation";
 
 const steps = [
   { tab: "Имя", title: "Связь со студией", hint: "Как к вам обращаться?", label: "Ваше имя", icon: UserRound },
@@ -62,9 +63,20 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   const focusField = useRef(false);
   const backPress = useButtonPress();
   const nextPress = useButtonPress();
+  const micPress = useButtonPress();
+  const projectRef = useRef<HTMLTextAreaElement>(null);
+  const voice = useProjectDictation(values[2], text => {
+    setValues(([name, phone]) => [name, phone, text]);
+  });
+  const micLabel = voice.active ? "Остановить диктовку" : "Начать диктовку";
   const last = step === steps.length - 1;
   const sending = status === "sending";
   const sent = status === "sent";
+
+  useLayoutEffect(() => {
+    const field = projectRef.current;
+    if (voice.active && field) field.scrollTop = field.scrollHeight;
+  }, [voice.active, values[2]]);
 
   useLayoutEffect(() => {
     if (focusField.current) {
@@ -90,6 +102,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   function goTo(next: number) {
     if (next > step && !formRef.current?.reportValidity()) return;
     if (next === step) return;
+    if (last) voice.cancel();
     focusField.current = true;
     setStatus("editing");
     setStep(next);
@@ -97,7 +110,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending || sent) return;
+    if (sending || sent || voice.active) return;
     if (!last) {
       goTo(step + 1);
       return;
@@ -113,6 +126,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
 
   return (
     <form ref={formRef} className={styles.card} data-status={status} data-step={step}
+      data-dictation={voice.phase}
       onSubmit={submit} aria-label="Связь со студией" aria-busy={sending}>
       {modal && (
         <Dialog.Close type="button" className={styles.close} aria-label="Закрыть">
@@ -167,10 +181,13 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
             {steps.map(({ tab, title, hint, label, icon: Icon }, index) => {
               const project = index === steps.length - 1;
               const active = index === step;
+              const fieldId = `${inkId}-field-${index}`;
               const field = {
+                id: fieldId,
                 value: values[index],
                 onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                   const value = event.target.value;
+                  if (project && voice.error) voice.clearError();
                   setValues(previous => previous.map((item, i) => i === index ? value : item));
                 },
                 placeholder: " ",
@@ -183,17 +200,36 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
                 <div key={tab} className={styles.panel} aria-hidden={!active}
                   data-position={active ? "current" : index < step ? "before" : "after"}>
                   <h3 aria-live="polite">{title}</h3>
-                  <p>{project && !projectRequired ? "Описание можно пропустить" : hint}</p>
-                  <label className={styles.field}>
+                  {project ? (
+                    <p role="status" className={voice.error ? styles.voiceError : undefined}>
+                      {voice.hint || (!projectRequired ? "Описание можно пропустить"
+                        : voice.available ? "Напишите или продиктуйте задачу"
+                        : voice.touch ? "Можно диктовать с клавиатуры" : hint)}
+                    </p>
+                  ) : <p>{hint}</p>}
+                  <div className={styles.field}>
                     <Icon size={19} strokeWidth={1.4} aria-hidden="true" />
                     {project ? (
-                      <textarea {...field} name="project" rows={3} />
+                      <textarea {...field} name="project" rows={3} ref={projectRef} readOnly={voice.active}
+                        className={voice.available ? styles.withMic : undefined} />
                     ) : (
                       <input {...field} type={index === 0 ? "text" : "tel"} name={index === 0 ? "name" : "phone"}
                         autoComplete={index === 0 ? "name" : "tel"} enterKeyHint="next" />
                     )}
-                    <span>{label}</span>
-                  </label>
+                    <label htmlFor={fieldId}>{label}</label>
+                    {project && voice.available && (
+                      <button {...micPress} type="button" className={styles.mic}
+                        aria-label={micLabel} title={micLabel}
+                        disabled={!active || voice.phase === "stopping"}
+                        onClick={() => {
+                          projectRef.current?.blur();
+                          voice.toggle();
+                        }}>
+                        {voice.active ? <Square size={16} fill="currentColor" aria-hidden="true" />
+                          : <Mic size={21} strokeWidth={1.7} aria-hidden="true" />}
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -207,7 +243,8 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
               <ArrowLeft size={30} strokeWidth={1.55} aria-hidden="true" />
               <span className={styles.caption}>Назад</span>
             </button>
-            <button {...nextPress} type="submit" className={styles.next} aria-label={last ? "Отправить заявку" : "Далее"}>
+            <button {...nextPress} type="submit" className={styles.next} disabled={voice.active}
+              aria-label={last ? "Отправить заявку" : "Далее"}>
               <span className={styles.send} aria-hidden="true">Отправить</span>
               <ArrowRight size={30} strokeWidth={1.55} aria-hidden="true" />
               <span className={styles.caption} aria-hidden="true">Далее</span>

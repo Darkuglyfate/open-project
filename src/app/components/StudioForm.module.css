@@ -363,7 +363,7 @@
   box-shadow: var(--inset), 0 0 0 1px #da493a87;
 }
 
-.field svg, .field span {
+.field > svg, .field > label {
   position: absolute;
   left: 16px;
   top: 50%;
@@ -372,7 +372,7 @@
   color: var(--muted);
 }
 
-.field span {
+.field label {
   left: 45px;
   font: 400 15px StudioInter, Arial, sans-serif;
   transform-origin: left center;
@@ -394,21 +394,64 @@
   height: 66px;
 }
 
-.field input:focus + span, .field input:not(:placeholder-shown) + span {
+.field input:focus + label, .field input:not(:placeholder-shown) + label {
   transform: translateY(calc(-50% - 16px)) scale(.8);
 }
 
 .panel:not(:last-child) .field { margin-top: calc(var(--gap) + 14px); }
 
+.panel:last-child .field { padding-top: 33px; }
+
 .field textarea {
-  padding: 33px 16px 10px;
+  padding: 0 16px 10px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
   font-size: 16px;
-  height: 112px;
+  height: 79px;
+  min-height: 79px;
   resize: vertical;
 }
 
-.panel:last-child .field svg { top: 18px; width: 16px; }
-.field textarea + span { left: 38px; top: 19px; font-size: 12px; }
+.panel:last-child .field > svg { top: 18px; width: 16px; }
+.field textarea + label { left: 38px; top: 19px; font-size: 12px; pointer-events: auto; cursor: text; }
+
+.field textarea.withMic { padding-right: 64px; }
+
+.card .mic {
+  position: absolute;
+  right: 11px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--raised);
+  box-shadow: -3px -3px 8px #fff, 3px 4px 8px #42393336, inset 1px 1px 1px #fff9;
+  transition: color .18s, background-color .18s, transform .2s, box-shadow .2s;
+}
+
+.card .mic:enabled:is(:active, [data-pressed]) {
+  transform: scale(.93);
+  box-shadow: var(--inset);
+  transition-duration: .07s;
+}
+
+.card:not([data-dictation="idle"]) .mic {
+  color: white;
+  background: #d63120;
+  box-shadow: 0 0 0 4px #ee35231c, 0 3px 9px #ab1a1433;
+}
+
+.card .voiceError { color: #a5251c; }
+.card .next:disabled { opacity: .48; cursor: default; }
+.card[data-dictation="listening"] .light::before {
+  animation: listening 1.35s ease-in-out infinite;
+}
+
+@keyframes listening {
+  0%, 100% { opacity: .62; }
+  50% { opacity: 1; transform: scale(1.035); }
+}
 
 .dots {
   display: flex;
