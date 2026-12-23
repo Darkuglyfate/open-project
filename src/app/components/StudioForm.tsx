@@ -62,6 +62,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   const emailOpen = email !== null;
   const emailRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
+  const contactSwitchUntil = useRef(0);
   const [status, setStatus] = useState<"editing" | "sending" | "sent" | "error">("editing");
   const formRef = useRef<HTMLFormElement>(null);
   const focusField = useRef(false);
@@ -77,18 +78,35 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   const sending = status === "sending";
   const sent = status === "sent";
 
+  function keepContactFocus(event: React.MouseEvent<HTMLButtonElement>) {
+    // Let the click move focus directly between inputs, bypassing the button.
+    event.preventDefault();
+    if (document.activeElement === phoneRef.current || document.activeElement === emailRef.current) {
+      contactSwitchUntil.current = performance.now() + 180;
+    }
+  }
+
   useLayoutEffect(() => {
     const form = formRef.current;
     if (!form) return;
     const scroller = form.closest<HTMLElement>(`.${styles.viewport}`);
     const viewport = window.visualViewport;
     let frame = 0;
+    let pendingResize: number;
 
     // Keep the backdrop fixed. Start the layout and height transitions together
     // even when iOS reports the whole keyboard resize in a single event.
     function alignViewport() {
       if (!scroller) return;
       const height = viewport?.height ?? window.innerHeight;
+      // Some keyboards briefly report the full screen between tel and email.
+      // Hold only a large expansion, and re-read it if no new resize follows.
+      window.clearTimeout(pendingResize);
+      const remaining = contactSwitchUntil.current - performance.now();
+      if (remaining > 0 && height > parseFloat(scroller.style.height) + 60) {
+        pendingResize = window.setTimeout(alignViewport, Math.ceil(remaining));
+        return;
+      }
       scroller.style.top = `${viewport?.offsetTop ?? 0}px`;
       scroller.style.height = `${height}px`;
       scroller.toggleAttribute("data-compact", height <= 554);
@@ -130,6 +148,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
     window.addEventListener("resize", resize);
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(pendingResize);
       observer?.disconnect();
       form.removeEventListener("focusin", scheduleReveal);
       viewport?.removeEventListener("resize", resize);
@@ -295,6 +314,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
                     <div className={styles.emailRow}>
                       <button type="button" className={styles.addEmail} disabled={!active || emailOpen}
                         aria-hidden={emailOpen} aria-controls={`${fieldId}-email`} aria-expanded={emailOpen}
+                        onMouseDown={keepContactFocus}
                         onClick={() => setEmail({ value: "", valid: true })}>
                         <Plus size={16} aria-hidden="true" />
                         Добавить почту
@@ -312,7 +332,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
                           }} />
                         <label htmlFor={`${fieldId}-email`}>Почта (по желанию)</label>
                         <button type="button" className={styles.removeEmail} aria-label="Убрать почту"
-                          disabled={!active || !emailOpen} onClick={() => {
+                          disabled={!active || !emailOpen} onMouseDown={keepContactFocus} onClick={() => {
                             emailRef.current?.setCustomValidity("");
                             setEmail(null);
                             phoneRef.current?.focus({ preventScroll: true });

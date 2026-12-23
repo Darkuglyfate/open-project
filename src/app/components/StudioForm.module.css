@@ -430,18 +430,18 @@
   margin-top: 8px;
 }
 
+/* Keep the input, caret and label still while the two layers trade places. */
 .emailRow > * {
   grid-area: 1 / 1;
   min-width: 0;
-  transition: opacity .2s ease, translate .3s ease, visibility 0s, box-shadow .22s;
+  transition: opacity .3s cubic-bezier(.3,.15,.35,1) .14s, visibility 0s;
 }
 
 .emailRow > [aria-hidden="true"] {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  translate: 0 5px;
-  transition: opacity .15s, translate .2s ease, visibility 0s .15s;
+  transition: opacity .26s cubic-bezier(.3,.12,.4,1), visibility 0s .26s;
 }
 
 .card .addEmail {
@@ -455,9 +455,13 @@
 }
 
 .addEmail svg { color: var(--accent); }
-.card .addEmail:active { scale: .96; }
+.card .addEmail:active { color: var(--accent); }
 .emailRow .field { margin-top: 0; }
 .emailRow input { padding-right: 43px; }
+.emailRow .field label {
+  transform: translateY(calc(-50% - 11px)) scale(.76);
+  transition: none;
+}
 
 .card .removeEmail {
   position: absolute;
