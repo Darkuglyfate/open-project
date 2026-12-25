@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isStaging } from "./staging";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import "../styles/index.css";
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           name="description"
           content="Художественная роспись стен и фасадов для квартир, домов, офисов и коммерческих объектов. ARTALYANS: эскиз, расчет, договор и реализация под ключ по России."
         />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content={isStaging ? "noindex, nofollow" : "index, follow"} />
         <meta name="yandex-verification" content="15502df6718af06f" />
         <meta name="yandex-verification" content="2a9f8ed2c0633be4" />
         <meta name="theme-color" content="#2d3435" />
@@ -72,11 +73,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <script type="text/javascript" dangerouslySetInnerHTML={{ __html: metrikaScript }} />
+        {!isStaging && (
+          <script type="text/javascript" dangerouslySetInnerHTML={{ __html: metrikaScript }} />
+        )}
         <style dangerouslySetInnerHTML={{ __html: "html, body { height: 100%; margin: 0; }" }} />
       </head>
       <body>
-        <noscript>
+        {!isStaging && <noscript>
           <div>
             <img
               src="https://mc.yandex.ru/watch/109018491"
@@ -84,7 +87,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               alt=""
             />
           </div>
-        </noscript>
+        </noscript>}
         {children}
       </body>
     </html>

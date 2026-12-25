@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Mail, Mic, Pencil, Phone, Plus, Square, U
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
 import styles from "./StudioForm.module.css";
 import { useProjectDictation } from "./useProjectDictation";
+import { isStaging } from "../staging";
 
 const steps = [
   { tab: "Имя", title: "Связь со студией", hint: "Как к вам обращаться?", label: "Ваше имя", icon: UserRound },
@@ -192,6 +193,10 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
       goTo(step + 1);
       return;
     }
+    if (isStaging) {
+      setStatus("sent");
+      return;
+    }
     setStatus("sending");
     try {
       await onSend(values[0], values[1], values[2], email?.value.trim() || undefined);
@@ -241,8 +246,8 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
       <div className={styles.content}>
         {(sent || sending) && (
           <div role="status" className={styles.result}>
-            <h3 tabIndex={-1}>{sent ? "Заявка отправлена!" : "Отправляем заявку…"}</h3>
-            <p>{sent ? "Спасибо! Мы свяжемся с вами в ближайшее время." : "Студия «Артальянс»"}</p>
+            <h3 tabIndex={-1}>{isStaging ? "Проверка формы" : sent ? "Заявка отправлена!" : "Отправляем заявку…"}</h3>
+            <p>{isStaging ? "Это тестовая версия. Заявка не отправлена." : sent ? "Спасибо! Мы свяжемся с вами в ближайшее время." : "Студия «Артальянс»"}</p>
             <div className={styles.resultAction}>
               {sending ? (
                 <span className={styles.badge} aria-hidden="true"><span className={styles.spinner} /></span>
@@ -258,7 +263,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
                   goTo(0);
                 }}>
                   <Check size={14} strokeWidth={2.3} aria-hidden="true" />
-                  Отправить ещё
+                  {isStaging ? "Проверить ещё" : "Отправить ещё"}
                 </button>
               )}
             </div>
@@ -366,8 +371,8 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
               <span className={styles.caption}>Назад</span>
             </button>
             <button {...nextPress} type="submit" className={styles.next} disabled={voice.active}
-              aria-label={last ? "Отправить заявку" : "Далее"}>
-              <span className={styles.send} aria-hidden="true">Отправить</span>
+              aria-label={last ? (isStaging ? "Проверить без отправки" : "Отправить заявку") : "Далее"}>
+              <span className={styles.send} aria-hidden="true">{isStaging ? "Проверить" : "Отправить"}</span>
               <ArrowRight size={30} strokeWidth={1.55} aria-hidden="true" />
               <span className={styles.caption} aria-hidden="true">Далее</span>
             </button>
