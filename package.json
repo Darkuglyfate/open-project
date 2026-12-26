@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "next build",
+    "postbuild": "node scripts/check-stand.mjs",
     "dev": "next dev",
     "start": "node server.js"
   },

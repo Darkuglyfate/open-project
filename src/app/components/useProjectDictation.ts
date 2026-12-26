@@ -111,7 +111,7 @@ export function useProjectDictation(value: string, onChange: (text: string) => v
     try {
       const recognition = new Speech();
       session.current = recognition;
-      recognition.lang = "ru-RU";
+      recognition.lang = document.documentElement.lang === "en" ? "en-US" : "ru-RU";
       recognition.continuous = true;
       recognition.interimResults = true;
       let heard = false;

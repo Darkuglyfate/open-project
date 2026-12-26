@@ -1,6 +1,6 @@
 import svgPaths from "./svg-6qgfb1w4q0";
 import { useState, useEffect, useRef } from "react";
-import emailjs from "@emailjs/browser";
+import { CONTACT_EMAIL, sendStudioRequest } from "../app/components/sendStudioRequest";
 import { AnimatedSection } from "../app/components/AnimatedSection";
 import { PortfolioSlider } from "../app/components/PortfolioSlider";
 import { ProcessSection } from "../app/components/ProcessSection";
@@ -22,7 +22,6 @@ const imgLogo4 = "/images/assets/49e12b98ac0d82c1ea7e0e4a99e911b8c1ae984b.png";
 const imgLogo5 = "/images/assets/ffad327855799a8b164a87fb9da458319135a81b.png";
 const imgConcreteRough = "/images/assets/95807f5afa9e3ef6c178e720bbc741e1732036d3.png";
 const imgConcreteWide = "/images/assets/87f38da7ce6054bed1f4bf8e8f3aec9ecba0222c.png";
-const CONTACT_EMAIL = "info@newartalyans.ru";
 const CONTACT_EMAIL_MAILTO = `mailto:${CONTACT_EMAIL}`;
 
 function isMobileMailEnvironment() {
@@ -1459,20 +1458,6 @@ function Container67() {
       <Heading17 />
       <Container68 />
     </div>
-  );
-}
-
-function sendStudioRequest(name: string, phone: string, project: string, email?: string) {
-  return emailjs.send(
-    "service_tgp68bo",
-    "template_3u065yc",
-    {
-      from_name: name,
-      phone,
-      message: email ? [project, `Электронная почта: ${email}`].filter(Boolean).join("\n\n") : project,
-      to_email: CONTACT_EMAIL,
-    },
-    "r6ocrylJ1S5_OiFhq"
   );
 }
 

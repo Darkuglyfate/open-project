@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
 import { isStaging } from "./staging";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-import "../styles/index.css";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -36,6 +33,9 @@ const metrikaScript = `
 
   ym(109018491, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
 `;
+
+const redesign = process.env.ARTALYANS_DESIGN === "new";
+export const viewport = redesign ? { width: "device-width", initialScale: 1, viewportFit: "cover" as const } : {};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -77,6 +77,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <script type="text/javascript" dangerouslySetInnerHTML={{ __html: metrikaScript }} />
         )}
         <style dangerouslySetInnerHTML={{ __html: "html, body { height: 100%; margin: 0; }" }} />
+        {redesign && <meta name="format-detection" content="telephone=no" />}
+        {redesign && <link rel="stylesheet" href="/artalyans/studio.css" />}
+        {redesign && <link rel="preload" as="image" href="/artalyans/media/ef4136c9f4376b8ecb98.png" />}
       </head>
       <body>
         {!isStaging && <noscript>

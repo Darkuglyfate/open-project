@@ -1,9 +1,14 @@
+import { enquiryDraft, useEnquiryDraft } from "./enquiryDraft";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, Check, Mail, Mic, Pencil, Phone, Plus, Square, UserRound, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
 import styles from "./StudioForm.module.css";
 import { useProjectDictation } from "./useProjectDictation";
 import { isStaging } from "../staging";
+
+function emailWarning() {
+  return document.documentElement.lang === "en" ? "Check the email address or leave it blank." : "Проверьте адрес почты или оставьте поле пустым.";
+}
 
 const steps = [
   { tab: "Имя", title: "Связь со студией", hint: "Как к вам обращаться?", label: "Ваше имя", icon: UserRound },
@@ -57,9 +62,10 @@ function useButtonPress() {
 
 export function StudioForm({ onSend, modal = false, projectRequired = true }: FormProps) {
   const inkId = useId();
-  const [step, setStep] = useState(0);
-  const [values, setValues] = useState(["", "", ""]);
-  const [email, setEmail] = useState<{ value: string; valid: boolean } | null>(null);
+  const [draft] = useState(enquiryDraft.read);
+  const [step, setStep] = useState(draft.step);
+  const [values, setValues] = useState(draft.fields);
+  const [email, setEmail] = useState<{ value: string; valid: boolean } | null>(draft.email);
   const emailOpen = email !== null;
   const emailRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -78,6 +84,8 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   const last = step === steps.length - 1;
   const sending = status === "sending";
   const sent = status === "sent";
+  const lastDraft = useEnquiryDraft(step, values, email, sent);
+  const previousEmailRow = useRef(emailOpen);
 
   function keepContactFocus(event: React.MouseEvent<HTMLButtonElement>) {
     // Let the click move focus directly between inputs, bypassing the button.
@@ -174,8 +182,10 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   }, [step, sent]);
 
   useLayoutEffect(() => {
-    if (emailOpen) emailRef.current?.focus({ preventScroll: true });
-  }, [emailOpen]);
+    if (emailOpen && step === 1 && !previousEmailRow.current) emailRef.current?.focus({ preventScroll: true });
+    previousEmailRow.current = emailOpen;
+    if (emailOpen && emailRef.current?.validity.typeMismatch) emailRef.current.setCustomValidity(emailWarning());
+  }, [emailOpen, step]);
 
   function goTo(next: number) {
     if (next > step && !formRef.current?.reportValidity()) return;
@@ -193,13 +203,15 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
       goTo(step + 1);
       return;
     }
-    if (isStaging) {
-      setStatus("sent");
-      return;
-    }
+    const submittedDraft = lastDraft.current;
     setStatus("sending");
     try {
-      await onSend(values[0], values[1], values[2], email?.value.trim() || undefined);
+      if (isStaging) {
+        await new Promise(resolve => setTimeout(resolve, 480));
+      } else {
+        await onSend(values[0], values[1], values[2], email?.value.trim() || undefined);
+      }
+      enquiryDraft.sent(submittedDraft);
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -342,7 +354,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
                           onChange={event => {
                             const input = event.currentTarget;
                             const valid = !input.validity.typeMismatch;
-                            input.setCustomValidity(valid ? "" : "Проверьте адрес почты или оставьте поле пустым.");
+                            input.setCustomValidity(valid ? "" : emailWarning());
                             setEmail({ value: input.value, valid });
                           }} />
                         <label htmlFor={`${fieldId}-email`}>Почта (по желанию)</label>
@@ -403,7 +415,7 @@ export function StudioFormDialog({ children, onSend, projectRequired = false }: 
       }}>
         {children}
       </Dialog.Trigger>
-      <Dialog.Portal>
+      <Dialog.Portal container={typeof document === "undefined" ? undefined : document.querySelector<HTMLElement>("#formLayer[open]")}>
         <Dialog.Overlay className={styles.overlay}>
           <div className={styles.viewport}>
             <Dialog.Content className={styles.dialog} style={origin} aria-describedby={undefined}
