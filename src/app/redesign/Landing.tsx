@@ -1337,7 +1337,7 @@ function Opening() {
 
 export default function Landing() {
   return (
-<>
+<Motion>
 <noscript>
   <section className="contactFallback">
     <h1>ARTALYANS — роспись стен и фасадов на заказ по России</h1>
@@ -1384,7 +1384,6 @@ export default function Landing() {
 <dialog id="zoomStage" aria-label="Очистные сооружения">
 <div id="photoRoot" />
 </dialog>
-<Motion />
-</>
+</Motion>
   );
 }

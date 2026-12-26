@@ -1,4 +1,5 @@
 import { enquiryDraft, useEnquiryDraft } from "./enquiryDraft";
+import { firstInvalidStep, validPhone } from "./enquiryValidation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, Check, Mail, Mic, Pencil, Phone, Plus, Square, UserRound, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
@@ -63,7 +64,9 @@ function useButtonPress() {
 export function StudioForm({ onSend, modal = false, projectRequired = true }: FormProps) {
   const inkId = useId();
   const [draft] = useState(enquiryDraft.read);
-  const [step, setStep] = useState(draft.step);
+  // An older draft may already be on the project step with an invalid contact.
+  const [step, setStep] = useState(() => Math.min(draft.step,
+    firstInvalidStep(draft.fields, draft.email?.valid !== false, projectRequired)));
   const [values, setValues] = useState(draft.fields);
   const [email, setEmail] = useState<{ value: string; valid: boolean } | null>(draft.email);
   const emailOpen = email !== null;
@@ -82,6 +85,8 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   });
   const micLabel = voice.active ? "Остановить диктовку" : "Начать диктовку";
   const last = step === steps.length - 1;
+  const invalidStep = firstInvalidStep(values, email?.valid !== false, projectRequired);
+  const canSubmit = last && invalidStep === steps.length;
   const sending = status === "sending";
   const sent = status === "sent";
   const lastDraft = useEnquiryDraft(step, values, email, sent);
@@ -187,8 +192,26 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
     if (emailOpen && emailRef.current?.validity.typeMismatch) emailRef.current.setCustomValidity(emailWarning());
   }, [emailOpen, step]);
 
+  useLayoutEffect(() => {
+    const field = formRef.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+      'input:enabled:not([type=email]), textarea:enabled'
+    );
+    if (!field) return;
+    const en = document.documentElement.lang === "en";
+    let message = "";
+    if (step === 1 && !validPhone(field.value)) {
+      message = en ? "Enter a valid phone number." : "Проверьте номер телефона.";
+    } else if (field.required && !field.value.trim()) {
+      message = step === 0
+        ? (en ? "Enter your name." : "Укажите имя.")
+        : (en ? "Describe your project." : "Опишите проект.");
+    }
+    field.setCustomValidity(message);
+  }, [step, values, sent, sending]);
+
   function goTo(next: number) {
     if (next > step && !formRef.current?.reportValidity()) return;
+    if (next > step && invalidStep < next) return;
     if (next === step) return;
     if (last) voice.cancel();
     focusField.current = true;
@@ -199,17 +222,14 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending || sent || voice.active) return;
-    if (!last) {
-      goTo(step + 1);
-      return;
-    }
+    if (!canSubmit) return;
     const submittedDraft = lastDraft.current;
     setStatus("sending");
     try {
       if (isStaging) {
         await new Promise(resolve => setTimeout(resolve, 480));
       } else {
-        await onSend(values[0], values[1], values[2], email?.value.trim() || undefined);
+        await onSend(values[0].trim(), values[1].trim(), values[2].trim(), email?.value.trim() || undefined);
       }
       enquiryDraft.sent(submittedDraft);
       setStatus("sent");
@@ -221,7 +241,14 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
   return (
     <form ref={formRef} className={styles.card} data-status={status} data-step={step}
       data-dictation={voice.phase}
-      onSubmit={submit} aria-label="Связь со студией" aria-busy={sending}>
+      onSubmit={submit} aria-label="Связь со студией" aria-busy={sending}
+      onKeyDown={event => {
+        if (!last && event.key === "Enter" && !event.nativeEvent.isComposing &&
+            event.target instanceof HTMLInputElement) {
+          event.preventDefault();
+          if (!event.repeat) goTo(step + 1);
+        }
+      }}>
       {modal && (
         <Dialog.Close type="button" className={styles.close} aria-label="Закрыть">
           <X size={19} strokeWidth={1.6} />
@@ -232,7 +259,7 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
           <span className={styles.slider} style={{ transform: `translateX(${step * 100}%)` }} />
           {steps.map(({ tab }, index) => (
             <button type="button" key={tab} aria-current={index === step ? "step" : undefined}
-              disabled={sending || (index > step + 1 && (!values[1] || email?.valid === false))}
+              disabled={sending || (index > step + 1 && (!validPhone(values[1]) || email?.valid === false))}
               onClick={() => goTo(index)}>{tab}</button>
           ))}
         </div>
@@ -382,7 +409,16 @@ export function StudioForm({ onSend, modal = false, projectRequired = true }: Fo
               <ArrowLeft size={30} strokeWidth={1.55} aria-hidden="true" />
               <span className={styles.caption}>Назад</span>
             </button>
-            <button {...nextPress} type="submit" className={styles.next} disabled={voice.active}
+            <button {...nextPress} data-enquiry-action type={canSubmit ? "submit" : "button"}
+              className={styles.next} disabled={voice.active}
+              onClick={event => {
+                if (canSubmit) return;
+                // Changing the button type while handling a click must not submit the next step.
+                event.preventDefault();
+                if (!last) goTo(step + 1);
+                else if (invalidStep < step) goTo(invalidStep);
+                else formRef.current?.reportValidity();
+              }}
               aria-label={last ? (isStaging ? "Проверить без отправки" : "Отправить заявку") : "Далее"}>
               <span className={styles.send} aria-hidden="true">{isStaging ? "Проверить" : "Отправить"}</span>
               <ArrowRight size={30} strokeWidth={1.55} aria-hidden="true" />

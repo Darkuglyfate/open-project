@@ -81,8 +81,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {redesign && <link rel="stylesheet" href="/artalyans/studio.css" />}
         {redesign && <>
           <link rel="preload" as="image" href="/images/logo.png" />
-          <link rel="preload" as="image" href="/artalyans/photos/phone2a.jpg" />
-          <link rel="preload" as="image" media="(aspect-ratio > 11/10)" href="/artalyans/photos/desk2a.jpg" />
+          <link rel="preload" as="image" media="(max-width:760px)" href="/artalyans/first/phone2a-compact.webp" />
+          <link rel="preload" as="image" media="(width > 760px)" href="/artalyans/first/phone2a.webp" />
+          <link rel="preload" as="image" media="(aspect-ratio > 3/5)" href="/artalyans/first/desk2a.webp" />
           <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/artalyans/media/323b511be380c8d474ef.woff2" />
         </>}
       </head>

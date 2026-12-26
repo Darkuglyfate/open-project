@@ -36,7 +36,16 @@ for (const [index, work] of works.entries()) {
 for (const id of ["archive", "worksGrid", "studio", "clients", "places", "services", "process", "compare", "contact", "formLayer", "pearl"]) {
   assert.ok(html.includes('id="' + id + '"'), id);
 }
-const forbidden = /mc\.yandex\.(ru|com)|api\.emailjs\.com|109018491/;
+const missing = readFileSync(path.join(root, "404.html"), "utf8");
+assert.ok(missing.includes("Страница не найдена") && missing.includes('href="/"'));
+const first = ["phone2a", "phone2a-compact", "desk2a", "words", "a66", "intFull0", "cardP3", "cardD3"];
+for (let i = 1; i <= 4; i++) first.push("mark" + i, "mark" + i + "-compact");
+for (const name of first) {
+  const image = readFileSync(path.join(root, "artalyans", "first", name + ".webp"));
+  assert.equal(image.toString("ascii", 8, 12), "WEBP", name);
+}
+assert.ok(html.includes('/artalyans/first/phone2a-compact.webp'));
+const forbidden = /mc\.yandex\.(ru|com)|api\.emailjs\.com|109018491|ym-submit-leadform/;
 assert.doesNotMatch(html, forbidden);
 for (const folder of ["_next/static/chunks", "artalyans"]) {
   const dir = path.join(root, folder);

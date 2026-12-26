@@ -128,6 +128,10 @@ const files={
   "tile19": "/artalyans/photos/project19-small.jpg",
   "tile19Full": "/artalyans/photos/project19.jpg"
 };
+// Only the first frames use lighter copies. Portfolio and zoom keep their originals.
+const compactCover=matchMedia('(max-width:760px)');
+const coverSource=key=>'/artalyans/first/'+key+
+ (compactCover.matches && (key==='phone2a'||key.startsWith('mark'))?'-compact':'')+'.webp';
 const $=q=>document.querySelector(q), stage=$('#works'), hint=$('#tip');
 const portrait=matchMedia('(max-aspect-ratio:11/10)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0, busy = false, start = null, tipTimer;
@@ -278,7 +282,8 @@ function make(n){
    img.draggable = false;
    if(n===1&&mobileArtwork.matches)slide.dataset.colour='yes';
    const pair = n===1&&mobileArtwork.matches?['intFull0','intFull0']:narrowCover.matches ? featured[n].phone : isPhone ? featured[n].stacked : featured[n].wide;
-   img.dataset.photo = files[pair[suffix === 'a' ? 0 : 1]];
+   const key = pair[suffix === 'a' ? 0 : 1];
+   img.dataset.photo = n===0 || (n===1 && (key==='a66'||key==='intFull0')) ? coverSource(key) : files[key];
    photo.append(img);
    if(suffix==='b'&&pair.length>2){const detail=new Image();detail.dataset.photo=files[pair[2]];detail.draggable=false;detail.alt='';photo.append(detail)}
    panel.append(photo);
@@ -289,7 +294,8 @@ function make(n){
  const photo = new Image();
  photo.alt = titles[n];
  photo.draggable = false;
- photo.dataset.photo = files[(isPhone ? 'cardP' : 'cardD') + colors[n]];
+ const cardKey=(isPhone ? 'cardP' : 'cardD') + colors[n];
+ photo.dataset.photo = colors[n]===3 ? coverSource(cardKey) : files[cardKey];
  ticket.append(photo);
  slide.append(ticket);return slide
 }
@@ -814,14 +820,17 @@ function reset(){
  clearTimers();start=null;activePair=glide=filmStart=null;
  list=titles.map((_,n)=>make(n));land(current);window.refreshGestureCards?.();prepareCue()
 }
+function warmNeighbours(){
+ if (current > 0) loadSlide(list[current-1], 'low');
+ if (current+1 < list.length) loadSlide(list[current+1], 'low');
+}
 function land(index){
  clearTimers();
  nextReveal = (nextReveal + Math.abs(index - current)) % reveals.length;
  current=wrapIndex(index);activePair=glide=filmStart=null;
  const node=list[current];
  loadSlide(node);
- if (current > 0) loadSlide(list[current-1], 'low');
- if (current+1 < list.length) loadSlide(list[current+1], 'low');
+ if (!onIntro) warmNeighbours();
  if(stage.childElementCount!==1||stage.firstElementChild!==node)stage.replaceChildren(node);
  for(const part of node.children){part.style.clipPath='';part.style.willChange=''}
  node.inert=false;node.removeAttribute('aria-hidden');
@@ -970,7 +979,7 @@ function exitIntro(quick=false){
  if(!onIntro)return;
  onIntro=false;
  const finish=()=>{opening.remove();document.querySelector('nav').inert=false;stage.inert=false};
- if(quick||reduced.matches){finish();return}
+ if(quick||reduced.matches){warmNeighbours();finish();return}
  const a=$('#press').animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease-in-out',fill:'forwards'});
  a.finished.then(()=>{
    if(!opening.isConnected)return;
@@ -988,11 +997,12 @@ function exitIntro(quick=false){
 }
 async function begin(){
  stage.inert=true;document.querySelector('nav').inert=true;
- const tag=$('#tag');tag.src=files.words;
+ const tag=$('#tag');tag.src=coverSource('words');
  if(reduced.matches){exitIntro(true);return}
- const layers=[1,2,3,4].map(n=>{const el=new Image();el.alt='';el.fetchPriority='high';el.src=files['mark'+n];$('#pressLogo').append(el);return el});
+ const layers=[1,2,3,4].map(n=>{const el=new Image();el.alt='';el.fetchPriority='high';el.src=coverSource('mark'+n);$('#pressLogo').append(el);return el});
  await Promise.all([...layers,tag,...stage.querySelectorAll('img')].map(img=>img.decode()));
  if(!onIntro)return;
+ warmNeighbours();
  const swatch=document.createElement('canvas');
  swatch.width=32;swatch.height=32;
  const paint=swatch.getContext('2d');

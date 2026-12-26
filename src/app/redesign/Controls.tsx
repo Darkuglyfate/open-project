@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import NotFound from "../not-found";
+import { isStaging } from "../staging";
 import { StudioFormDialog } from "../components/StudioForm";
 import { sendStudioRequest } from "../components/sendStudioRequest";
 
@@ -55,16 +57,24 @@ export function ContactDock() {
 
 // These classic scripts share the gallery state. Fetch together and run in order after hydration.
 const modules = ["likes", "process-art", "home", "dock", "journey", "zoom", "photos"];
-export function Motion() {
+export function Motion({ children }: { children: ReactNode }) {
+  const [missing, setMissing] = useState(false);
   useEffect(() => {
+    // The preview host can serve index.html for unknown paths. This only handles
+    // presentation. The web server still needs SPA Fallback off for an HTTP 404.
+    if (isStaging && !["/", "/index.html"].includes(location.pathname)) {
+      document.title = "404 · ARTALYANS";
+      setMissing(true);
+      return;
+    }
     if (document.getElementById("artalyans-home")) return;
     for (const name of modules) {
       const script = document.createElement("script");
       script.async = false;
       script.id = "artalyans-" + name;
-      script.src = "/artalyans/" + name + ".js?v=124";
+      script.src = "/artalyans/" + name + ".js?v=126";
       document.body.append(script);
     }
   }, []);
-  return null;
+  return missing ? <NotFound /> : children;
 }
