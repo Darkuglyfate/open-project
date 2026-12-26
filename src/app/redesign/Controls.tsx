@@ -6,6 +6,23 @@ import { sendStudioRequest } from "../components/sendStudioRequest";
 
 const skin = <span className="skin" aria-hidden="true"><canvas /><span className="shine" /></span>;
 
+export function ContactEnvelope() {
+  return (
+    <StudioFormDialog onSend={sendStudioRequest} projectRequired>
+      <a className="contactGlass" href="mailto:info@newartalyans.ru">
+      <svg viewBox="0 0 52 52" aria-hidden="true">
+      <rect x="14" y="17.1" width="24" height="17.8" rx="3.15" />
+      <path d="M14.75 18.65 24.7 26.65Q26 27.7 27.3 26.65l9.95-8" />
+      </svg>
+      <span className="contactLabel">
+      <span lang="ru">Написать на почту</span>
+      <span lang="en">Email the studio</span>
+      </span>
+      </a>
+    </StudioFormDialog>
+  );
+}
+
 export function ContactDock() {
   return (
     <div id="pearl" role="group" aria-label="Связь со студией">
@@ -45,7 +62,7 @@ export function Motion() {
       const script = document.createElement("script");
       script.async = false;
       script.id = "artalyans-" + name;
-      script.src = "/artalyans/" + name + ".js";
+      script.src = "/artalyans/" + name + ".js?v=124";
       document.body.append(script);
     }
   }, []);

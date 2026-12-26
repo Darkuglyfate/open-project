@@ -88,7 +88,7 @@ const hide={
 };
 let closing=false,ignore=false,launching=false,release;
 document.addEventListener('click',e=>{
- if(!e.target.closest('#pen'))return;
+ if(!e.target.closest('#pen, #contact a[href^="mailto:"]'))return;
  launching=true;clearTimeout(release);release=setTimeout(()=>{launching=false;sync()},1800)
 },true);
 const sync=()=>{

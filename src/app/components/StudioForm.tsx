@@ -402,11 +402,20 @@ type StudioDialogProps = Omit<FormProps, "modal"> & { children: ReactElement };
 
 export function StudioFormDialog({ children, onSend, projectRequired = false }: StudioDialogProps) {
   const [origin, setOrigin] = useState<CSSProperties>();
+  const [open, setOpen] = useState(false);
   const press = useButtonPress();
 
   return (
-    <Dialog.Root>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild {...press} className={styles.trigger} onClick={event => {
+        // Keep mailto available to the link menu. Open the same inquiry above the native archive dialog.
+        if (event.currentTarget.matches('a[href^="mailto:"]')) {
+          const layer = document.querySelector<HTMLDialogElement>("#formLayer");
+          if (!layer) return;
+          event.preventDefault();
+          if (!layer.open) layer.showModal();
+          setOpen(true);
+        }
         const rect = event.currentTarget.getBoundingClientRect();
         setOrigin({
           "--from-x": `${rect.left + rect.width / 2}px`,

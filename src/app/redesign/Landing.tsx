@@ -1,4 +1,4 @@
-import { ContactDock, Motion } from "./Controls";
+import { ContactDock, ContactEnvelope, Motion } from "./Controls";
 import { PortfolioCards } from "./PortfolioCards";
 
 function Artists() {
@@ -906,9 +906,9 @@ function Process() {
 </div>
 <div className="compareBox">
 <div className="wallView">
-<img className="finishedWall" src="/artalyans/media/9ebbb1a2c7c7f41a586f.jpeg" alt="ПИК · Ракушка. Роспись на чёрной стене" draggable="false" />
+<img className="finishedWall" loading="lazy" src="/artalyans/media/9ebbb1a2c7c7f41a586f.jpeg" alt="ПИК · Ракушка. Роспись на чёрной стене" draggable="false" />
 <canvas className="shellRoom" width="853" height="1280" aria-hidden="true" />
-<img className="shellRef" hidden style={{"display":"none"} as React.CSSProperties} alt="" src="/artalyans/media/1ae193019996caf40a07.webp" />
+<img className="shellRef" loading="lazy" hidden style={{"display":"none"} as React.CSSProperties} alt="" src="/artalyans/media/1ae193019996caf40a07.webp" />
 <div className="curtain">
 <div className="barCompare">
 <i>‹ ›</i>
@@ -964,7 +964,7 @@ function BeforeAfter() {
 <div className="slide">
 <img className="wall" loading="lazy" src="/artalyans/photos/in-motion-color.jpg" id="finished" alt="Цветные фигуры на правой части стены" />
 <div className="clip">
-<img className="wall" loading="eager" src="/artalyans/photos/in-motion-ink.jpg" id="contour" alt="Контуры тех же фигур до заливки цветом" />
+<img className="wall" loading="lazy" src="/artalyans/photos/in-motion-ink.jpg" id="contour" alt="Контуры тех же фигур до заливки цветом" />
 </div>
 <div className="line" aria-hidden="true">
 <span>
@@ -997,16 +997,7 @@ function Contacts() {
 <span lang="en">Call the studio</span>
 </span>
 </a>
-<a className="contactGlass" href="mailto:info@newartalyans.ru">
-<svg viewBox="0 0 52 52" aria-hidden="true">
-<rect x="14" y="17.1" width="24" height="17.8" rx="3.15" />
-<path d="M14.75 18.65 24.7 26.65Q26 27.7 27.3 26.65l9.95-8" />
-</svg>
-<span className="contactLabel">
-<span lang="ru">Написать на почту</span>
-<span lang="en">Email the studio</span>
-</span>
-</a>
+<ContactEnvelope />
 </div>
 <div className="closingLine">
 <span className="studioEmblem" role="img" aria-label="ARTALYANS" />

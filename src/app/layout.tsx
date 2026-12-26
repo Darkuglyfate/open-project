@@ -79,7 +79,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <style dangerouslySetInnerHTML={{ __html: "html, body { height: 100%; margin: 0; }" }} />
         {redesign && <meta name="format-detection" content="telephone=no" />}
         {redesign && <link rel="stylesheet" href="/artalyans/studio.css" />}
-        {redesign && <link rel="preload" as="image" href="/artalyans/media/ef4136c9f4376b8ecb98.png" />}
+        {redesign && <>
+          <link rel="preload" as="image" href="/images/logo.png" />
+          <link rel="preload" as="image" href="/artalyans/photos/phone2a.jpg" />
+          <link rel="preload" as="image" media="(aspect-ratio > 11/10)" href="/artalyans/photos/desk2a.jpg" />
+          <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/artalyans/media/323b511be380c8d474ef.woff2" />
+        </>}
       </head>
       <body>
         {!isStaging && <noscript>

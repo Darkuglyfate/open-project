@@ -4,7 +4,7 @@ const files={
   "tankLines": "/artalyans/photos/tank-lines.jpg",
   "phone2a": "/artalyans/photos/phone2a.jpg",
   "desk2a": "/artalyans/photos/desk2a.jpg",
-  "mark": "/artalyans/media/ef4136c9f4376b8ecb98.png",
+  "mark": "/images/logo.png",
   "cardP3": "/artalyans/photos/cardP3.jpg",
   "cardD3": "/artalyans/photos/cardD3.jpg",
   "cardP0": "/artalyans/photos/cardP0.jpg",
@@ -289,8 +289,7 @@ function make(n){
  const photo = new Image();
  photo.alt = titles[n];
  photo.draggable = false;
- photo.src = files[(isPhone ? 'cardP' : 'cardD') + colors[n]];
- ticket.style.setProperty('--paper', 'url(' + photo.src + ')');
+ photo.dataset.photo = files[(isPhone ? 'cardP' : 'cardD') + colors[n]];
  ticket.append(photo);
  slide.append(ticket);return slide
 }
@@ -299,6 +298,7 @@ function loadSlide(node, priority = 'high') {
  for (const img of node.querySelectorAll('img[data-photo]')) {
   img.fetchPriority = priority;
   img.src = img.dataset.photo;
+  img.closest('.ticket')?.style.setProperty('--paper', 'url(' + img.src + ')');
   delete img.dataset.photo;
   img.decode().catch(() => {});
  }
@@ -989,8 +989,8 @@ function exitIntro(quick=false){
 async function begin(){
  stage.inert=true;document.querySelector('nav').inert=true;
  const tag=$('#tag');tag.src=files.words;
- const layers=[1,2,3,4].map(n=>{const el=new Image();el.alt='';el.src=files['mark'+n];$('#pressLogo').append(el);return el});
  if(reduced.matches){exitIntro(true);return}
+ const layers=[1,2,3,4].map(n=>{const el=new Image();el.alt='';el.fetchPriority='high';el.src=files['mark'+n];$('#pressLogo').append(el);return el});
  await Promise.all([...layers,tag,...stage.querySelectorAll('img')].map(img=>img.decode()));
  if(!onIntro)return;
  const swatch=document.createElement('canvas');
